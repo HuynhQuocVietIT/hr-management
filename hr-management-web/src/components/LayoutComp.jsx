@@ -1,10 +1,30 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
+import goiApi from "../api";
+import { useEffect } from "react";
 // Khung chung của mọi trang: sidebar bên trái, thanh trên, nội dung ở giữa
 export default function LayoutComp() {
   // Ẩn / hiện sidebar bằng nút ☰
   const [hienMenu, setHienMenu] = useState(true);
+  const [nguoiDung, setNguoiDung] = useState(null);
 
+  useEffect(() => {
+    goiApi("/Auth/me")
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (ok) setNguoiDung(data.nhanVien);
+      });
+  }, []);
+
+  function dangXuat() {
+    goiApi("/Auth/dang-xuat", { method: "POST" }).then((res) => {
+      if (!res.ok) {
+        alert("Không thể đăng xuất");
+        return;
+      }
+      window.location.href = "/Login";
+    });
+  }
   return (
     <div className="d-flex min-vh-100">
       {/* ===== SIDEBAR ===== */}
@@ -58,10 +78,26 @@ export default function LayoutComp() {
             <i className="bi bi-list"></i>
           </button>
 
-          <Link to="/Login" className="btn btn-sm btn-primary rounded-pill px-3">
-            <i className="bi bi-box-arrow-in-right me-1"></i>
-            Đăng nhập
-          </Link>
+          {nguoiDung ? (
+            <div>
+              <span className="fw-bold me-3">{nguoiDung.Ho_Ten}</span>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-danger"
+                onClick={dangXuat}
+              >
+                Đăng xuất
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/Login"
+              className="btn btn-sm btn-primary rounded-pill px-3"
+            >
+              <i className="bi bi-box-arrow-in-right me-1"></i>
+              Đăng nhập
+            </Link>
+          )}
         </div>
 
         {/* ===== NỘI DUNG: Outlet là chỗ hiện trang theo đường dẫn ===== */}
