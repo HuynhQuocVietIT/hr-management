@@ -1,0 +1,54 @@
+import { Route, Routes } from "react-router-dom";
+import DanhMucCongTy from "./pages/DanhMucCongTy";
+import CongTyCreate from "./pages/CongTyCreate";
+import CongTyUpdate from "./pages/CongTyUpdate";
+import DanhMucPhongBan from "./pages/DanhMucPhongBan";
+import PhongBanCreate from "./pages/PhongBanCreate";
+import PhongBanUpdate from "./pages/PhongBanUpdate";
+import HeaderComp from "./components/HeaderComp";
+import LayoutComp from "./components/LayoutComp";
+import DanhMucChucVu from "./pages/DanhMucChucVu";
+import ChucVuCreate from "./pages/ChucVuCreate";
+import ChucVuUpdate from "./pages/ChucVuUpdate";
+import NhanVienCreate from "./pages/NhanVienCreate";
+import DanhMucNhanVien from "./pages/DanhMucNhanVien";
+import NhanVienUpdate from "./pages/NhanVienUpdate";
+import BoNhiemChucVu from "./pages/BoNhiemChucVu";
+import NhanVienChiTiet from "./pages/ChiTietNhanViet";
+import NhanVienChucVu from "./pages/NhanVienChucVu";
+import Login from "./pages/Login";
+
+
+function App() {
+  return (
+     // App.jsx
+<Routes>
+  {/* Mọi route nằm trong LayoutComp thì đều có sidebar */}
+  <Route element={<LayoutComp />}>
+    <Route path="/" element={< HeaderComp/>} />
+
+    <Route path="/DanhMucCongTy" element={<DanhMucCongTy/>} />
+    <Route path="/CongTyCreate" element={<CongTyCreate/>} />
+    <Route path="/CongTyUpdate/:id" element={<CongTyUpdate />} />
+
+    <Route path="/DanhMucPhongBan" element={<DanhMucPhongBan/>} />
+    <Route path="/PhongBanCreate" element={<PhongBanCreate/>} />
+    <Route path="/PhongBanUpdate/:id" element={<PhongBanUpdate />} />
+    
+    <Route path="/DanhMucChucVu" element={< DanhMucChucVu/>} />
+    <Route path="/ChucVuCreate" element={< ChucVuCreate/>} />
+    <Route path="/ChucVuUpdate/:id" element={<ChucVuUpdate />} />
+
+    <Route path="/DanhMucNhanVien" element={<DanhMucNhanVien />} />
+    <Route path="/NhanVienCreate" element={<NhanVienCreate/>} />
+    <Route path="/NhanVienUpdate/:id" element={<NhanVienUpdate />} />
+    <Route path="/BoNhiemChucVu/:id?" element={<BoNhiemChucVu />} />
+
+    <Route path="/NhanVienChiTiet/:id" element={<NhanVienChiTiet />} />
+    <Route path="/NhanVienChucVu" element={<NhanVienChucVu />} />
+  </Route>
+    <Route path="/Login" element={<Login />} />
+</Routes>
+  );
+}
+export default App;

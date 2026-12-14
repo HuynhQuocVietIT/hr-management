@@ -1,0 +1,14 @@
+# Bỏ qua mọi thứ ở gốc, chỉ cho phép 2 thư mục + file này
+/*
+!/.gitignore
+!/hr-management-api/
+!/hr-management-web/
+
+# Bí mật và rác (áp dụng cả bên trong 2 thư mục)
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.DS_Store
+*.log
