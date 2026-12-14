@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import goiApi from "../api";
 const DanhMucChucVu = () => {
   const navigate = useNavigate();
   const [chucVu, setChucVu] = useState([]);
 
   const loadDanhMucChucVu = async () => {
-    await fetch("http://localhost:3000/ChucVu/")
+    await goiApi("/ChucVu/")
       .then((res) => res.json())
       .then((res) => {
         setChucVu(res);
@@ -17,7 +18,7 @@ const DanhMucChucVu = () => {
   }, []);
   const [trangThaiMoi, setTrangThaiMoi] = useState(1);
   const doiTrangThai = async (id, trangThaiMoi) => {
-    await fetch("http://localhost:3000/ChucVu/trang-thai/" + id, {
+    await goiApi("/ChucVu/trang-thai/" + id, {
       method: "PATCH",
       headers: {
         "content-Type": "application/json",

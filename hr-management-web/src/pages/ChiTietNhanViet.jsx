@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import goiApi from "../api";
 const NhanVienChiTiet = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [chiTiet, setChiTiet] = useState(null);
   const xemThongTinNhanVien = async (id) => {
-    await fetch("http://localhost:3000/NhanVien/" + id)
+    await goiApi("/NhanVien/" + id)
       .then((res) => res.json())
       .then((res) => {
         setChiTiet(res);
@@ -31,8 +32,8 @@ const NhanVienChiTiet = () => {
     if (!window.confirm("Kết thúc chức vụ " + itemchucvu.Ten_ChucVu + "?")) {
       return;
     }
-    await fetch(
-      "http://localhost:3000/NhanVienChucVu/ket-thuc/" +
+    await goiApi(
+      "/NhanVienChucVu/ket-thuc/" +
         itemchucvu.ID_NhanVien_ChucVu,
       {
         method: "PATCH",
@@ -66,8 +67,8 @@ const NhanVienChiTiet = () => {
   const luuNgayKetThuc = async (idPhanCong) => {
     // Đã lưu thì không sửa lại được nên hỏi lại
     if (!window.confirm("Lưu ngày kết thúc " + ngayMoi + "?")) return;
-    await fetch(
-      "http://localhost:3000/NhanVienChucVu/ngay-ket-thuc/" + idPhanCong,
+    await goiApi(
+      "/NhanVienChucVu/ngay-ket-thuc/" + idPhanCong,
       {
         method: "PATCH",
         headers: {

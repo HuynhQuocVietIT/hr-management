@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import goiApi from "../api";
 const ChucVuCreate = () => {
   // inputTen_ChucVu,
   // inputMo_Ta,
@@ -10,7 +11,7 @@ const ChucVuCreate = () => {
   const navigate = useNavigate();
   const [phongBan, setPhongBan] = useState([]);
   const loadDanhMucPhongBan = async () => {
-    await fetch("http://localhost:3000/PhongBan/")
+    await goiApi("/PhongBan/")
       .then((res) => res.json())
       .then((res) => {
         setPhongBan(res);
@@ -24,7 +25,7 @@ const ChucVuCreate = () => {
   // Danh sách công ty cho ô chọn Công ty
   const [congTy, setCongTy] = useState([]);
   const loadDanhMucCongTy = async () => {
-    await fetch("http://localhost:3000/CongTy/")
+    await goiApi("/CongTy/")
       .then((res) => res.json())
       .then((res) => {
         setCongTy(res);
@@ -54,7 +55,7 @@ const ChucVuCreate = () => {
     const ID_CongTy = formData.get("id_CongTy");
     const ID_PhongBan = formData.get("id_PhongBan");
 
-    fetch("http://localhost:3000/ChucVu", {
+    goiApi("/ChucVu", {
       method: "POST",
       headers: {
         "content-Type": "application/json",

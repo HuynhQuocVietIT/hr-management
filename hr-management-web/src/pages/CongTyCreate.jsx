@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import goiApi from "../api";
 const CongTyCreate = () => {
   const navigate = useNavigate();
      const [congTy, setCongTy] = useState([]);
       const loadDanhMucCongTy = async () => {
-        await fetch("http://localhost:3000/CongTy/")
+        await goiApi("/CongTy/")
           .then((res) => res.json())
           .then((res) => {
             setCongTy(res);
@@ -28,7 +29,7 @@ const CongTyCreate = () => {
     const Email_CongTy = formData.get("email_CongTy");
     const Ngay_ThanhLap = formData.get("ngay_ThanhLap");
 
-    fetch("http://localhost:3000/CongTy", {
+    goiApi("/CongTy", {
       method: "POST",
       headers: {
         "content-Type": "application/json",

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import goiApi from "../api";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ const Login = () => {
     const Ten_DangNhap = formData.get("ten_DangNhap");
     const MatKhau = formData.get("matKhau");
 
-    fetch("http://localhost:3000/Auth/dang-nhap", {
+    goiApi("/Auth/dang-nhap", {
       method: "POST",
       headers: {
         "content-Type": "application/json",
@@ -80,7 +81,10 @@ const Login = () => {
               />
             </div>
 
-            <button type="submit" className="btn btn-primary w-100 rounded-pill">
+            <button
+              type="submit"
+              className="btn btn-primary w-100 rounded-pill"
+            >
               <i className="bi bi-box-arrow-in-right me-1"></i>
               Đăng nhập
             </button>

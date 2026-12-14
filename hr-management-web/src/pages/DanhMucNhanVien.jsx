@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import goiApi from "../api";
 const DanhMucNhanVien = () => {
   const navigate = useNavigate();
   const [nhanVien, setNhanVien] = useState([]);
 
   const loadDanhMucNhanVien = async () => {
-    await fetch("http://localhost:3000/NhanVien/")
+    await goiApi("/NhanVien/")
       .then((res) => res.json())
       .then((res) => {
         // API trả { message, data } nên danh sách nằm trong res.data
@@ -19,7 +20,7 @@ const DanhMucNhanVien = () => {
 
   const [trangThaiMoi, setTrangThaiMoi] = useState(1);
   const doiTrangThai = async (id, trangThaiMoi) => {
-    await fetch("http://localhost:3000/NhanVien/trang-thai/" + id, {
+    await goiApi("/NhanVien/trang-thai/" + id, {
       method: "PATCH",
       headers: {
         "content-Type": "application/json",

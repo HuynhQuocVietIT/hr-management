@@ -3,11 +3,12 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import goiApi from "../api";
 const CongTyUpdate = () => {
     const {id} = useParams();
     const [chiTiet, setChiTiet] = useState(null);
  const xemThongTinCongTy = async(id) => {
-  await fetch("http://localhost:3000/CongTy/" + id)
+  await goiApi("/CongTy/" + id)
     .then((res) => res.json())
     .then((res) => {
      setChiTiet(res);
@@ -21,7 +22,7 @@ const CongTyUpdate = () => {
   const navigate = useNavigate();
   const [congTy, setCongTy] = useState([]);
   useEffect(() => {
-    fetch("http://localhost:3000/CongTy/")
+    goiApi("/CongTy/")
       .then((res) => res.json())
       .then((res) => setCongTy(res));
   }, []);
@@ -45,7 +46,7 @@ const CongTyUpdate = () => {
     const Email_CongTy = formData.get("email_CongTy");
     const Ngay_ThanhLap = formData.get("ngay_ThanhLap");
 
-    fetch("http://localhost:3000/CongTy/" + id, {
+    goiApi("/CongTy/" + id, {
       method: "PUT",
       headers: {
         "content-Type": "application/json",

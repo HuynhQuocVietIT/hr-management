@@ -5,14 +5,18 @@ const cors = require("cors");
 const phienDangNhap = require("./config/session");
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:5173",   // chỉ nhận từ web của bạn
+  credentials: true,                 // cho phép gửi kèm cookie
+}));
 app.use(express.json());
 app.use(phienDangNhap);
+const xacThuc = require("./middleware/xacThuc");
 // cấu hình điều hướng api
-app.use("/CongTy", require("./routes/CongTy"));
-app.use("/PhongBan", require("./routes/PhongBan"));
-app.use("/ChucVu", require("./routes/ChucVu"));
-app.use("/NhanVien", require("./routes/NhanVien"));
+app.use("/CongTy", xacThuc,require("./routes/CongTy"));
+app.use("/PhongBan",xacThuc, require("./routes/PhongBan"));
+app.use("/ChucVu",xacThuc, require("./routes/ChucVu"));
+app.use("/NhanVien",xacThuc, require("./routes/NhanVien"));
 app.use("/PhanCongChucVu", require("./routes/PhanCongChucVu"));
 app.use("/NhanVienChucVu", require("./routes/NhanVienChucVu"));
 app.use("/Auth", require("./routes/Auth"));

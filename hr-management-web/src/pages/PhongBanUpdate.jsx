@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import goiApi from "../api";
 const PhongBanUpdate = () => {
   // inputTen_PhongBan,
   // inputID_PhongBanCha
@@ -10,7 +11,7 @@ const PhongBanUpdate = () => {
   const [congTy, setCongTy] = useState([]);
 
   const loadDanhMucCongTy = async () => {
-    await fetch("http://localhost:3000/CongTy/")
+    await goiApi("/CongTy/")
       .then((res) => res.json())
       .then((res) => {
         setCongTy(res);
@@ -22,7 +23,7 @@ const PhongBanUpdate = () => {
   const { id } = useParams();
   const [chiTiet, setChiTiet] = useState(null);
   const xemThongTinPhongBan = async (id) => {
-    await fetch("http://localhost:3000/PhongBan/" + id)
+    await goiApi("/PhongBan/" + id)
       .then((res) => res.json())
       .then((res) => {
         setChiTiet(res);
@@ -35,7 +36,7 @@ const PhongBanUpdate = () => {
   const navigate = useNavigate();
   const [phongBan, setPhongBan] = useState([]);
   const loadDanhMucPhongBan = async () => {
-    await fetch("http://localhost:3000/PhongBan/")
+    await goiApi("/PhongBan/")
       .then((res) => res.json())
       .then((res) => {
         setPhongBan(res);
@@ -64,7 +65,7 @@ const PhongBanUpdate = () => {
     const Email_PhongBan = formData.get("email_PhongBan");
     const Ngay_ThanhLap = formData.get("ngay_ThanhLap");
 
-    fetch("http://localhost:3000/PhongBan/" + id, {
+    goiApi("/PhongBan/" + id, {
       method: "PUT",
       headers: {
         "content-Type": "application/json",

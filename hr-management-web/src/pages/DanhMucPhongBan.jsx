@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import goiApi from "../api";
 export default function DanhMucPhongBan() {
   const navigate = useNavigate();
   const [phongBan, setPhongBan] = useState([]);
   const [congTy, setCongTy] = useState([]);
 
   const loadDanhMucCongTy = async () => {
-    await fetch("http://localhost:3000/CongTy/")
+    await goiApi("/CongTy/")
       .then((res) => res.json())
       .then((res) => {
         setCongTy(res);
@@ -16,7 +17,7 @@ export default function DanhMucPhongBan() {
     loadDanhMucCongTy();
   }, []);
   const loadDanhMucPhongBan = async () => {
-    await fetch("http://localhost:3000/PhongBan/")
+    await goiApi("/PhongBan/")
       .then((res) => res.json())
       .then((res) => {
         setPhongBan(res);
@@ -27,7 +28,7 @@ export default function DanhMucPhongBan() {
   }, []);
   const [trangThaiMoi, setTrangThaiMoi] = useState(1);
   const doiTrangThai = async (id, trangThaiMoi) => {
-    await fetch("http://localhost:3000/PhongBan/" + id + "/trang-thai", {
+    await goiApi("/PhongBan/" + id + "/trang-thai", {
       method: "PATCH",
       headers: {
         "content-Type": "application/json",

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import goiApi from "../api";
 const NhanVienUpdate = () => {
   // inputHo_Ten,
   // inputGioi_Tinh,
@@ -14,7 +15,7 @@ const NhanVienUpdate = () => {
   const navigate = useNavigate();
   const [chiTiet, setChiTiet] = useState(null);
   const xemThongTinNhanVien = async (id) => {
-    await fetch("http://localhost:3000/NhanVien/" + id)
+    await goiApi("/NhanVien/" + id)
       .then((res) => res.json())
       .then((res) => {
         setChiTiet(res);
@@ -48,7 +49,7 @@ const NhanVienUpdate = () => {
     const Dia_Chi = formData.get("dia_Chi");
     const Ngay_VaoLam = formData.get("ngay_VaoLam");
 
-    fetch("http://localhost:3000/NhanVien/" + id, {
+    goiApi("/NhanVien/" + id, {
       method: "PUT",
       headers: {
         "content-Type": "application/json",

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import goiApi from "../api";
 // inputHo_Ten,
 //     inputGioi_Tinh,
 //     inputNgay_Sinh,
@@ -26,7 +27,7 @@ const NhanVienCreate = () => {
     const Ngay_VaoLam = formData.get("ngay_VaoLam");
     const Trang_Thai = formData.get("trang_Thai");
 
-    fetch("http://localhost:3000/NhanVien", {
+    goiApi("/NhanVien", {
       method: "POST",
       headers: {
         "content-Type": "application/json",

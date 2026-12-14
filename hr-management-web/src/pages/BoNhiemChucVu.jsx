@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import goiApi from "../api";
 const BoNhiemChucVu = () => {
   // inputID_CongTy,
   // inputID_PhongBan,
@@ -17,7 +18,7 @@ const BoNhiemChucVu = () => {
   // Nhân viên đang làm việc (chỉ những người này mới bổ nhiệm được)
   const [nhanVien, setNhanVien] = useState([]);
   const loadDanhSachNhanVien = async () => {
-    await fetch("http://localhost:3000/PhanCongChucVu/")
+    await goiApi("/PhanCongChucVu/")
       .then((res) => res.json())
       .then((res) => {
         setNhanVien(res.DanhSachNhanVien);
@@ -29,7 +30,7 @@ const BoNhiemChucVu = () => {
 
   const [congTy, setCongTy] = useState([]);
   const loadDanhMucCongTy = async () => {
-    await fetch("http://localhost:3000/CongTy/")
+    await goiApi("/CongTy/")
       .then((res) => res.json())
       .then((res) => {
         setCongTy(res);
@@ -41,7 +42,7 @@ const BoNhiemChucVu = () => {
 
   const [phongBan, setPhongBan] = useState([]);
   const loadDanhMucPhongBan = async () => {
-    await fetch("http://localhost:3000/PhongBan/")
+    await goiApi("/PhongBan/")
       .then((res) => res.json())
       .then((res) => {
         setPhongBan(res);
@@ -53,7 +54,7 @@ const BoNhiemChucVu = () => {
 
   const [chucVu, setChucVu] = useState([]);
   const loadDanhMucChucVu = async () => {
-    await fetch("http://localhost:3000/ChucVu/")
+    await goiApi("/ChucVu/")
       .then((res) => res.json())
       .then((res) => {
         setChucVu(res);
@@ -70,7 +71,7 @@ const BoNhiemChucVu = () => {
     setIdNhanVien(id);
     setChucVuCuaNhanVien([]);
     if (id === "") return;
-    await fetch("http://localhost:3000/PhanCongChucVu/chuc-vu-nhan-vien/" + id)
+    await goiApi("/PhanCongChucVu/chuc-vu-nhan-vien/" + id)
       .then((res) => res.json())
       .then((res) => {
         setChucVuCuaNhanVien(res.DanhSachChucVu);
@@ -80,7 +81,7 @@ const BoNhiemChucVu = () => {
   // Mở từ trang chi tiết: nhân viên đã chọn sẵn, tải chức vụ của người đó
   useEffect(() => {
     if (!id) return;
-    fetch("http://localhost:3000/PhanCongChucVu/chuc-vu-nhan-vien/" + id)
+    goiApi("/PhanCongChucVu/chuc-vu-nhan-vien/" + id)
       .then((res) => res.json())
       .then((res) => {
         setChucVuCuaNhanVien(res.DanhSachChucVu);
@@ -119,7 +120,7 @@ const BoNhiemChucVu = () => {
     const Ngay_BatDau = formData.get("ngay_BatDau");
     const Ngay_KetThuc = formData.get("ngay_KetThuc");
 
-    fetch("http://localhost:3000/PhanCongChucVu/nhan-vien/" + idNhanVien, {
+    goiApi("/PhanCongChucVu/nhan-vien/" + idNhanVien, {
       method: "POST",
       headers: {
         "content-Type": "application/json",
