@@ -101,14 +101,30 @@ router.post("/dang-nhap", async (req, res) => {
     );
 
     // Đăng nhập thành công: trả thông tin nhân viên của tài khoản.
-    // Chỉ chọn từng trường cần hiển thị, KHÔNG trả cả taiKhoan (có MatKhau_hash).
-    res.json({
-      message: "Đăng nhập thành công",
-      nhanVien: {
-        ID_NhanVien: taiKhoan.ID_NhanVien,
-        Ma_NhanVien: taiKhoan.Ma_NhanVien,
-        Ho_Ten: taiKhoan.Ho_Ten,
-      },
+    // Đăng nhập thành công: cấp mã session mới
+    req.session.regenerate((loiTao) => {
+      if (loiTao) {
+        console.error(loiTao);
+        return res.status(500).json({ message: "Không thể đăng nhập" });
+      }
+
+      req.session.ID_TaiKhoan = taiKhoan.ID_TaiKhoan; // ← DÒNG GHI SỔ
+
+      req.session.save((loiLuu) => {
+        if (loiLuu) {
+          console.error(loiLuu);
+          return res.status(500).json({ message: "Không thể đăng nhập" });
+        }
+
+        res.json({
+          message: "Đăng nhập thành công",
+          nhanVien: {
+            ID_NhanVien: taiKhoan.ID_NhanVien,
+            Ma_NhanVien: taiKhoan.Ma_NhanVien,
+            Ho_Ten: taiKhoan.Ho_Ten,
+          },
+        });
+      });
     });
   } catch (err) {
     console.error(err);
