@@ -146,7 +146,7 @@ router.get("/me", async (req, res) => {
       [req.session.ID_TaiKhoan],
     );
     const taiKhoan = rows[0];
-    if (
+    if ( !taiKhoan ||
       taiKhoan.TrangThai_NhanVien !== 1 ||
       taiKhoan.TrangThai_TaiKhoan !== 1
     ) {
@@ -164,4 +164,26 @@ router.get("/me", async (req, res) => {
     res.status(500).json({ message: "Không thể lấy thông tin" });
   }
 });
+router.post("/dang-xuat", async(req, res) => {
+  try{
+    req.session.destroy((loihuy)=>{
+      if(loihuy){
+        console.error(loihuy);
+        return res.status(500).json({
+          message: "Không thể đăng xuất",
+        })
+      }
+      res.clearCookie("hr_sid");
+      res.json({
+        message: "Đã đăng xuất",
+      })
+    })
+
+  }catch(err){
+    console.error(err);
+    res.status(500).json({
+      message: " Lỗi hệ thống",
+    })
+  }
+})
 module.exports = router;
