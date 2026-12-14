@@ -133,5 +133,35 @@ router.post("/dang-nhap", async (req, res) => {
     });
   }
 });
-
+router.get("/me", async (req, res) => {
+  try {
+    if (!req.session.ID_TaiKhoan) {
+      return res.status(401).json({ message: "bạn chưa đăng nhập" });
+    }
+    const [rows] = await db.query(
+      `SELECT nv.ID_NhanVien, nv.Ma_NhanVien, nv.Ho_Ten,tk.Trang_Thai AS TrangThai_TaiKhoan, nv.Trang_Thai AS TrangThai_NhanVien 
+      FROM TaiKhoan tk 
+      JOIN NhanVien nv ON nv.ID_NhanVien = tk.ID_NhanVien
+      WHERE ID_TaiKhoan = ?`,
+      [req.session.ID_TaiKhoan],
+    );
+    const taiKhoan = rows[0];
+    if (
+      taiKhoan.TrangThai_NhanVien !== 1 ||
+      taiKhoan.TrangThai_TaiKhoan !== 1
+    ) {
+      return res.status(401).json({ message: "không tìm thấy tài khoản" });
+    }
+    res.json({
+      nhanVien: {
+        ID_NhanVien: taiKhoan.ID_NhanVien,
+        Ma_NhanVien: taiKhoan.Ma_NhanVien,
+        Ho_Ten: taiKhoan.Ho_Ten,
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Không thể lấy thông tin" });
+  }
+});
 module.exports = router;
