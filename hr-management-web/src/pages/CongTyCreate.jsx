@@ -48,58 +48,67 @@ const CongTyCreate = () => {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h4 className="mb-3">Thêm công ty</h4>
-      <div className="row mb-1">
-        <div className="col-2">Tên công ty</div>
-        <div className="col-4">
-          <input className="form-control" name="ten_CongTy" required />
+    <form
+      onSubmit={handleSubmit}
+      className="card border-0 shadow-sm mx-auto"
+      style={{ maxWidth: 900 }}
+    >
+      <div className="card-header bg-primary text-white py-3">
+        <h5 className="mb-0">
+          <i className="bi bi-building-add me-2"></i>
+          Thêm công ty
+        </h5>
+      </div>
+      <div className="card-body p-4">
+        <div className="row g-3">
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Tên công ty <span className="text-danger">*</span></label>
+            <input className="form-control" name="ten_CongTy" required />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Công ty cha</label>
+            <select className="form-select" name="id_CongTyCha">
+                <option value="">-- Không có công ty cha --</option>
+                {congTy.map((itemcongty, index) => (
+                    <option key={index}
+                    value={itemcongty.ID_CongTy}>
+                    {itemcongty.Ten_CongTy}
+                    </option>
+                ))}
+                </select>
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Địa điểm <span className="text-danger">*</span></label>
+            <input className="form-control" name="dia_Diem" required />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Số điện thoại <span className="text-danger">*</span></label>
+            <input className="form-control" type="tel" name="sdt_CongTy" required />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Email <span className="text-danger">*</span></label>
+            <input className="form-control" type="email" name="email_CongTy" required />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Ngày thành lập</label>
+            <input className="form-control" type="date" name="ngay_ThanhLap" />
+          </div>
         </div>
       </div>
-      <div className="row mb-1">
-                <div className="col-2">Công ty cha</div>
-                <div className="col-4">
-            
-                <select className="form-control" name="id_CongTyCha">
-                    <option value="">-- Không có công ty cha --</option>
-                    {congTy.map((itemcongty, index) => (
-                        <option key={index}
-                        value={itemcongty.ID_CongTy}>
-                        {itemcongty.Ten_CongTy}
-                        </option>
-                    ))}
-                    </select>
-                </div>
-            </div>
-      <div className="row mb-1">
-        <div className="col-2">Địa điểm</div>
-        <div className="col-4">
-          <input className="form-control" name="dia_Diem" required />
-        </div>
+      <div className="card-footer d-flex justify-content-end gap-2 py-3">
+        <button
+          className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
+          type="button"
+          onClick={() => navigate("/DanhMucCongTy")}
+        >
+          <i className="bi bi-arrow-left me-1"></i>
+          Quay lại
+        </button>
+        <button className="btn rounded-pill text-nowrap btn-primary px-4" type="submit">
+          <i className="bi bi-plus-lg me-1"></i>
+          Thêm
+        </button>
       </div>
-      <div className="row mb-1">
-        <div className="col-2">Số điện thoại</div>
-        <div className="col-4">
-          <input className="form-control" type="tel" name="sdt_CongTy" required />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Email</div>
-        <div className="col-4">
-          <input className="form-control" type="email" name="email_CongTy" required />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Ngày thành lập</div>
-        <div className="col-4">
-          <input className="form-control" type="date" name="ngay_ThanhLap" />
-        </div>
-      </div>
-      <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3 me-2" type="submit"><i className="bi bi-plus-lg me-1"></i>Thêm</button>
-      <button className="btn btn-sm rounded-pill text-nowrap btn-outline-secondary px-3" type="button" onClick={() => navigate("/DanhMucCongTy")}>
-        <i className="bi bi-arrow-left me-1"></i>
-        Quay lại
-      </button>
     </form>
   );
 };

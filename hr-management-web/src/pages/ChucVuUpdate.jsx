@@ -88,92 +88,100 @@ const ChucVuUpdate = () => {
 
   if (chiTiet === null || phongBan.length === 0 || congTy.length === 0) return <p>Đang tải...</p>;
   return (
-    <form onSubmit={handleSubmit}>
-      <h4 className="mb-3">Cập nhật chức vụ</h4>
-      <div className="row mb-1">
-        <div className="col-2">ID chức vụ</div>
-        <div className="col-4">
-          <input className="form-control" value={chiTiet.ID_ChucVu} disabled />
+    <form
+      onSubmit={handleSubmit}
+      className="card border-0 shadow-sm mx-auto"
+      style={{ maxWidth: 900 }}
+    >
+      <div className="card-header bg-primary text-white py-3">
+        <h5 className="mb-0">
+          <i className="bi bi-briefcase me-2"></i>
+          Cập nhật chức vụ
+        </h5>
+      </div>
+      <div className="card-body p-4">
+        <div className="row g-3">
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">ID chức vụ</label>
+            <input className="form-control" value={chiTiet.ID_ChucVu} disabled />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Mã chức vụ</label>
+            <input className="form-control" value={chiTiet.Ma_ChucVu} disabled />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Tên chức vụ <span className="text-danger">*</span></label>
+            <input className="form-control" name="ten_ChucVu" defaultValue={chiTiet.Ten_ChucVu} required />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Mô tả <span className="text-danger">*</span></label>
+            <input className="form-control" name="mo_Ta" defaultValue={chiTiet.Mo_Ta ?? ""} required />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Công ty <span className="text-danger">*</span></label>
+            {/* Đổi công ty: lưu vào idCongTy, ô Phòng ban được lọc lại */}
+            <select
+              className="form-select"
+              name="id_CongTy"
+              value={idCongTy}
+              onChange={(e) => setIdCongTy(e.target.value)}
+              required
+            >
+              <option value="">-- Chọn công ty --</option>
+              {congTy.map((itemcongty) => (
+                <option key={itemcongty.ID_CongTy} value={itemcongty.ID_CongTy}>
+                  {itemcongty.Ten_CongTy}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Phòng ban <span className="text-danger">*</span></label>
+            {/* key={idCongTy}: đổi công ty thì ô này được tạo lại.
+                Đang ở công ty gốc thì chọn sẵn phòng ban cũ,
+                sang công ty khác thì bắt chọn lại. */}
+            <select
+              key={idCongTy}
+              className="form-select"
+              name="id_PhongBan"
+              defaultValue={
+                Number(idCongTy) === chiTiet.ID_CongTy ? chiTiet.ID_PhongBan : ""
+              }
+              disabled={idCongTy === ""}
+              required
+            >
+              <option value="">-- Chọn phòng ban --</option>
+              {/* Chỉ render phòng ban đã lọc */}
+              {phongBanTheoCongTy.map((itemphongban) => (
+                <option
+                  key={itemphongban.ID_PhongBan}
+                  value={itemphongban.ID_PhongBan}
+                >
+                  {itemphongban.Ten_PhongBan}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Trạng thái</label>
+            <input className="form-control" value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"} disabled />
+          </div>
         </div>
       </div>
-      <div className="row mb-1">
-        <div className="col-2">Mã chức vụ</div>
-        <div className="col-4">
-          <input className="form-control" value={chiTiet.Ma_ChucVu} disabled />
-        </div>
+      <div className="card-footer d-flex justify-content-end gap-2 py-3">
+        <button
+          className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
+          type="button"
+          onClick={() => navigate("/DanhMucChucVu")}
+        >
+          <i className="bi bi-arrow-left me-1"></i>
+          Quay lại
+        </button>
+        <button className="btn rounded-pill text-nowrap btn-primary px-4" type="submit">
+          <i className="bi bi-pencil-square me-1"></i>
+          Cập nhật
+        </button>
       </div>
-      <div className="row mb-1">
-        <div className="col-2">Tên chức vụ</div>
-        <div className="col-4">
-          <input className="form-control" name="ten_ChucVu" defaultValue={chiTiet.Ten_ChucVu} required />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Mô tả</div>
-        <div className="col-4">
-          <input className="form-control" name="mo_Ta" defaultValue={chiTiet.Mo_Ta ?? ""} required />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Công ty</div>
-        <div className="col-4">
-          {/* Đổi công ty: lưu vào idCongTy, ô Phòng ban được lọc lại */}
-          <select
-            className="form-control"
-            name="id_CongTy"
-            value={idCongTy}
-            onChange={(e) => setIdCongTy(e.target.value)}
-            required
-          >
-            <option value="">-- Chọn công ty --</option>
-            {congTy.map((itemcongty) => (
-              <option key={itemcongty.ID_CongTy} value={itemcongty.ID_CongTy}>
-                {itemcongty.Ten_CongTy}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Phòng ban</div>
-        <div className="col-4">
-          {/* key={idCongTy}: đổi công ty thì ô này được tạo lại.
-              Đang ở công ty gốc thì chọn sẵn phòng ban cũ,
-              sang công ty khác thì bắt chọn lại. */}
-          <select
-            key={idCongTy}
-            className="form-control"
-            name="id_PhongBan"
-            defaultValue={
-              Number(idCongTy) === chiTiet.ID_CongTy ? chiTiet.ID_PhongBan : ""
-            }
-            disabled={idCongTy === ""}
-            required
-          >
-            <option value="">-- Chọn phòng ban --</option>
-            {/* Chỉ render phòng ban đã lọc */}
-            {phongBanTheoCongTy.map((itemphongban) => (
-              <option
-                key={itemphongban.ID_PhongBan}
-                value={itemphongban.ID_PhongBan}
-              >
-                {itemphongban.Ten_PhongBan}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Trạng thái</div>
-        <div className="col-4">
-          <input className="form-control" value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"} disabled />
-        </div>
-      </div>
-      <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3 me-2" type="submit"><i className="bi bi-pencil-square me-1"></i>Cập nhật</button>
-      <button className="btn btn-sm rounded-pill text-nowrap btn-outline-secondary px-3" type="button" onClick={() => navigate("/DanhMucChucVu")}>
-        <i className="bi bi-arrow-left me-1"></i>
-        Quay lại
-      </button>
     </form>
   );
 };

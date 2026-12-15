@@ -97,13 +97,13 @@ const NhanVienChiTiet = () => {
   );
 
   return (
-    <div className="container mt-3">
+    <div className="mx-auto" style={{ maxWidth: 1100 }}>
       <h4 className="mb-3">Chi tiết nhân viên</h4>
       {/* ===== CỤM 1: HỒ SƠ NHÂN VIÊN ===== */}
-      <div className="card mb-3">
-        <div className="card-header d-flex justify-content-between align-items-center">
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <b>Hồ sơ nhân viên</b>
-          <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3 me-2"
+          <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
             type="button"
             onClick={() => navigate("/NhanVienUpdate/" + id)}
           >
@@ -112,81 +112,73 @@ const NhanVienChiTiet = () => {
           </button>
         </div>
         <div className="card-body">
-          <div className="row mb-1">
-            <div className="col-2">Mã nhân viên</div>
-            <div className="col-4">
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Mã nhân viên</label>
               <input
                 className="form-control"
                 value={chiTiet.Ma_NhanVien}
                 disabled
               />
             </div>
-            <div className="col-2">Họ tên</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Họ tên</label>
               <input
                 className="form-control"
                 value={chiTiet.Ho_Ten}
                 disabled
               />
             </div>
-          </div>
-          <div className="row mb-1">
-            <div className="col-2">Giới tính</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Giới tính</label>
               <input
                 className="form-control"
                 value={chiTiet.Gioi_Tinh === 1 ? "Nam" : "Nữ"}
                 disabled
               />
             </div>
-            <div className="col-2">Ngày sinh</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Ngày sinh</label>
               <input
                 className="form-control"
                 value={doiNgay(chiTiet.Ngay_Sinh)}
                 disabled
               />
             </div>
-          </div>
-          <div className="row mb-1">
-            <div className="col-2">Số điện thoại</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Số điện thoại</label>
               <input
                 className="form-control"
                 value={chiTiet.SDT_NhanVien}
                 disabled
               />
             </div>
-            <div className="col-2">Email</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Email</label>
               <input
                 className="form-control"
                 value={chiTiet.Email_NhanVien}
                 disabled
               />
             </div>
-          </div>
-          <div className="row mb-1">
-            <div className="col-2">Địa chỉ</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Địa chỉ</label>
               <input
                 className="form-control"
                 value={chiTiet.Dia_Chi}
                 disabled
               />
             </div>
-            <div className="col-2">Ngày vào làm</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Ngày vào làm</label>
               <input
                 className="form-control"
                 value={doiNgay(chiTiet.Ngay_VaoLam)}
                 disabled
               />
             </div>
-          </div>
-          <div className="row mb-1">
-            <div className="col-2">Trạng thái</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Trạng thái</label>
               <input
                 className="form-control"
                 value={chiTiet.Trang_Thai === 1 ? "Đang làm" : "Nghỉ việc"}
@@ -198,11 +190,11 @@ const NhanVienChiTiet = () => {
       </div>
 
       {/* ===== CỤM 2: ĐƠN VỊ CÔNG TÁC (theo chức vụ chính) ===== */}
-      <div className="card mb-3">
-        <div className="card-header d-flex justify-content-between align-items-center">
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <b>Đơn vị công tác</b>
           {/* Nhân viên đã nghỉ việc thì không bổ nhiệm được */}
-          <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3 mb-2"
+          <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
             type="button"
             disabled={chiTiet.Trang_Thai !== 1}
             onClick={() => navigate("/BoNhiemChucVu/" + id)}
@@ -212,27 +204,25 @@ const NhanVienChiTiet = () => {
           </button>
         </div>
         <div className="card-body">
-          <div className="row mb-1">
-            <div className="col-2">Công ty</div>
-            <div className="col-4">
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Công ty</label>
               <input
                 className="form-control"
                 value={chucVuChinh ? chucVuChinh.Ten_CongTy : "Chờ bổ nhiệm"}
                 disabled
               />
             </div>
-            <div className="col-2">Phòng ban</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Phòng ban</label>
               <input
                 className="form-control"
                 value={chucVuChinh ? chucVuChinh.Ten_PhongBan : "Chờ bổ nhiệm"}
                 disabled
               />
             </div>
-          </div>
-          <div className="row mb-1">
-            <div className="col-2">Chức vụ chính</div>
-            <div className="col-4">
+            <div className="col-md-6">
+              <label className="form-label fw-semibold">Chức vụ chính</label>
               <input
                 className="form-control"
                 value={chucVuChinh ? chucVuChinh.Ten_ChucVu : "Chờ bổ nhiệm"}
@@ -244,13 +234,13 @@ const NhanVienChiTiet = () => {
       </div>
 
       {/* ===== CỤM 3: DANH SÁCH CHỨC VỤ ===== */}
-      <div className="card mb-3">
-        <div className="card-header">
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white py-3">
           <b>Danh sách chức vụ</b>
         </div>
         <div className="card-body table-responsive">
-          <table className="table table-bordered">
-            <thead>
+          <table className="table table-bordered table-hover align-middle mb-0">
+            <thead className="table-light text-center">
               <tr>
                 <th>STT</th>
                 <th>Chức vụ</th>

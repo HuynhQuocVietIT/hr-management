@@ -65,10 +65,10 @@ export default function LayoutComp() {
       )}
 
       {/* minWidth: 0 để bảng rộng tự cuộn ngang, không đẩy vỡ khung */}
-      <div className="flex-grow-1" style={{ minWidth: 0 }}>
+      <div className="flex-grow-1 bg-body-tertiary" style={{ minWidth: 0 }}>
         {/* ===== THANH TRÊN ===== */}
         {/* justify-content-between: nút menu nằm trái, đăng nhập nằm phải */}
-        <div className="border-bottom px-3 py-2 d-flex justify-content-between align-items-center">
+        <div className="bg-white border-bottom px-3 py-2 d-flex justify-content-between align-items-center">
           <button
             type="button"
             className="btn btn-light border rounded-3"

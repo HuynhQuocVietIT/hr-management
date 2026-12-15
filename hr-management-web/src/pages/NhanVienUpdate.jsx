@@ -70,126 +70,128 @@ const NhanVienUpdate = () => {
 
   if (chiTiet === null) return <p>Đang tải...</p>;
   return (
-    <form onSubmit={handleSubmit}>
-      <h4 className="mb-3">Cập nhật nhân viên</h4>
-      <div className="row mb-1">
-        <div className="col-2">ID nhân viên</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            value={chiTiet.ID_NhanVien}
-            disabled
-          />
+    <form
+      onSubmit={handleSubmit}
+      className="card border-0 shadow-sm mx-auto"
+      style={{ maxWidth: 900 }}
+    >
+      <div className="card-header bg-primary text-white py-3">
+        <h5 className="mb-0">
+          <i className="bi bi-person-gear me-2"></i>
+          Cập nhật nhân viên
+        </h5>
+      </div>
+      <div className="card-body p-4">
+        <div className="row g-3">
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">ID nhân viên</label>
+            <input
+              className="form-control"
+              value={chiTiet.ID_NhanVien}
+              disabled
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Mã nhân viên</label>
+            <input
+              className="form-control"
+              value={chiTiet.Ma_NhanVien}
+              disabled
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Họ tên <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              name="ho_Ten"
+              defaultValue={chiTiet.Ho_Ten}
+              required
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Giới tính <span className="text-danger">*</span></label>
+            <select
+              className="form-select"
+              name="gioi_Tinh"
+              defaultValue={chiTiet.Gioi_Tinh}
+              required
+            >
+              <option value="1">Nam</option>
+              <option value="0">Nữ</option>
+            </select>
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Ngày sinh <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              type="date"
+              name="ngay_Sinh"
+              defaultValue={doiNgay(chiTiet.Ngay_Sinh)}
+              required
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Số điện thoại <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              name="sdt_NhanVien"
+              defaultValue={chiTiet.SDT_NhanVien}
+              required
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Email <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              type="email"
+              name="email_NhanVien"
+              defaultValue={chiTiet.Email_NhanVien}
+              required
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Địa chỉ <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              name="dia_Chi"
+              defaultValue={chiTiet.Dia_Chi}
+              required
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Ngày vào làm <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              type="date"
+              name="ngay_VaoLam"
+              defaultValue={doiNgay(chiTiet.Ngay_VaoLam)}
+              required
+            />
+          </div>
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">Trạng thái</label>
+            <input
+              className="form-control"
+              value={chiTiet.Trang_Thai === 1 ? "Đang làm" : "Nghỉ việc"}
+              disabled
+            />
+          </div>
         </div>
       </div>
-      <div className="row mb-1">
-        <div className="col-2">Mã nhân viên</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            value={chiTiet.Ma_NhanVien}
-            disabled
-          />
-        </div>
+      <div className="card-footer d-flex justify-content-end gap-2 py-3">
+        <button
+          className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
+          type="button"
+          onClick={() => navigate("/DanhMucNhanVien")}
+        >
+          <i className="bi bi-arrow-left me-1"></i>
+          Quay lại
+        </button>
+        <button className="btn rounded-pill text-nowrap btn-primary px-4" type="submit">
+          <i className="bi bi-pencil-square me-1"></i>
+          Cập nhật
+        </button>
       </div>
-      <div className="row mb-1">
-        <div className="col-2">Họ tên</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            name="ho_Ten"
-            defaultValue={chiTiet.Ho_Ten}
-            required
-          />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Giới tính</div>
-        <div className="col-4">
-          <select
-            className="form-control"
-            name="gioi_Tinh"
-            defaultValue={chiTiet.Gioi_Tinh}
-            required
-          >
-            <option value="1">Nam</option>
-            <option value="0">Nữ</option>
-          </select>
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Ngày sinh</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            type="date"
-            name="ngay_Sinh"
-            defaultValue={doiNgay(chiTiet.Ngay_Sinh)}
-            required
-          />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Số điện thoại</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            name="sdt_NhanVien"
-            defaultValue={chiTiet.SDT_NhanVien}
-            required
-          />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Email</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            type="email"
-            name="email_NhanVien"
-            defaultValue={chiTiet.Email_NhanVien}
-            required
-          />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Địa chỉ</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            name="dia_Chi"
-            defaultValue={chiTiet.Dia_Chi}
-            required
-          />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Ngày vào làm</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            type="date"
-            name="ngay_VaoLam"
-            defaultValue={doiNgay(chiTiet.Ngay_VaoLam)}
-            required
-          />
-        </div>
-      </div>
-      <div className="row mb-1">
-        <div className="col-2">Trạng thái</div>
-        <div className="col-4">
-          <input
-            className="form-control"
-            value={chiTiet.Trang_Thai === 1 ? "Đang làm" : "Nghỉ việc"}
-            disabled
-          />
-        </div>
-      </div>
-      <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3 me-2" type="submit"><i className="bi bi-pencil-square me-1"></i>Cập nhật</button>
-      <button className="btn btn-sm rounded-pill text-nowrap btn-outline-secondary px-3" type="button" onClick={() => navigate("/DanhMucNhanVien")}>
-        <i className="bi bi-arrow-left me-1"></i>
-        Quay lại
-      </button>
     </form>
   );
 };
