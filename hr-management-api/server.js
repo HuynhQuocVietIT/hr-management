@@ -17,8 +17,8 @@ app.use("/CongTy", xacThuc,require("./routes/CongTy"));
 app.use("/PhongBan",xacThuc, require("./routes/PhongBan"));
 app.use("/ChucVu",xacThuc, require("./routes/ChucVu"));
 app.use("/NhanVien",xacThuc, require("./routes/NhanVien"));
-app.use("/PhanCongChucVu", require("./routes/PhanCongChucVu"));
-app.use("/NhanVienChucVu", require("./routes/NhanVienChucVu"));
+app.use("/PhanCongChucVu",xacThuc, require("./routes/PhanCongChucVu"));
+app.use("/NhanVienChucVu",xacThuc, require("./routes/NhanVienChucVu"));
 app.use("/Auth", require("./routes/Auth"));
 
 
