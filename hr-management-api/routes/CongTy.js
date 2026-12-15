@@ -32,7 +32,7 @@ router.get("/:id", async (req, res) => {
 
     res.json(rows[0]);
   } catch (err) {
-    Console.error(err);
+    console.error(err);
     res.status(500).json({
       message: "Lỗi máy chủ",
     });
