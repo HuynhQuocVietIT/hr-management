@@ -472,7 +472,7 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     });
   }
 });
-//POST  api thêm nhân viên
+// -------- API POST / : THÊM NHÂN VIÊN --------
 router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
   const {
     inputHo_Ten,
@@ -485,7 +485,7 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     inputTrang_Thai,
   } = req.body;
 
-  // 1. Kiểm tra họ tên
+  // Kiểm tra họ tên: chuỗi, không rỗng, tối đa 100 ký tự
   if (
     typeof inputHo_Ten !== "string" ||
     !inputHo_Ten.trim() ||
@@ -496,15 +496,14 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     });
   }
 
-  // 2. Kiểm tra giới tính
-  // Tạm quy ước 0 = Nữ, 1 = Nam
+  // Kiểm tra giới tính: 0 = Nữ, 1 = Nam
   if (![0, 1].includes(inputGioi_Tinh)) {
     return res.status(400).json({
       message: "Giới tính không hợp lệ",
     });
   }
 
-  // 3. Hàm kiểm tra ngày YYYY-MM-DD
+  // Hàm kiểm tra chuỗi ngày đúng dạng YYYY-MM-DD và là ngày có thật
   const ngayHopLe = (giaTri) => {
     if (typeof giaTri !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(giaTri)) {
       return false;
@@ -518,14 +517,14 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     );
   };
 
-  // 4. Kiểm tra ngày sinh
+  // Kiểm tra ngày sinh hợp lệ
   if (!ngayHopLe(inputNgay_Sinh)) {
     return res.status(400).json({
       message: "Ngày sinh không hợp lệ",
     });
   }
 
-  // 5. Kiểm tra ngày vào làm
+  // Kiểm tra ngày vào làm hợp lệ
   if (!ngayHopLe(inputNgay_VaoLam)) {
     return res.status(400).json({
       message: "Ngày vào làm không hợp lệ",
@@ -552,7 +551,7 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     });
   }
 
-  // 6. Kiểm tra số điện thoại
+  // Kiểm tra số điện thoại: 9–12 chữ số, có thể bắt đầu bằng +
   if (
     typeof inputSDT_NhanVien !== "string" ||
     !/^\+?[0-9]{9,12}$/.test(inputSDT_NhanVien.trim()) ||
@@ -563,7 +562,7 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     });
   }
 
-  // 7. Kiểm tra email
+  // Kiểm tra email đúng dạng, tối đa 100 ký tự
   if (
     typeof inputEmail_NhanVien !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail_NhanVien.trim()) ||
@@ -574,7 +573,7 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     });
   }
 
-  // 8. Kiểm tra địa chỉ
+  // Kiểm tra địa chỉ: không rỗng, tối đa 255 ký tự
   if (
     typeof inputDia_Chi !== "string" ||
     !inputDia_Chi.trim() ||
@@ -598,10 +597,10 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     connection = await db.getConnection();
     await connection.beginTransaction();
 
-    // 9. Tạo mã nhân viên tạm
+    // Tạo mã tạm (vì mã thật cần ID, mà ID chỉ có sau khi thêm)
     const maTam = `T${crypto.randomUUID().replace(/-/g, "").slice(0, 14)}`;
 
-    // 10. Thêm hồ sơ nhân viên
+    // Thêm hồ sơ nhân viên vào bảng
     const [result] = await connection.query(
       `INSERT INTO NhanVien
        (
@@ -629,7 +628,7 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
       ],
     );
 
-    // 11. Sinh mã nhân viên theo ID vừa tạo
+    // Đổi mã tạm thành mã thật theo ID vừa tạo (NV + ID)
     const maNhanVien = `NV${result.insertId}`;
 
     await connection.query(
@@ -672,13 +671,12 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
     }
   }
 });
-//PATCH  api chuyển đổi trạng thái
-
+// -------- API PATCH /trang-thai/:id : ĐỔI TRẠNG THÁI NHÂN VIÊN --------
 router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
   const inputid = Number(req.params.id);
   const { inputTrang_Thai } = req.body ?? {};
 
-  // 1. Kiểm tra dữ liệu đầu vào
+  // Kiểm tra ID và trạng thái gửi lên
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
     return res.status(400).json({
       message: "ID nhân viên không hợp lệ",
@@ -697,7 +695,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
     connection = await db.getConnection();
     await connection.beginTransaction();
 
-    // 2. Kiểm tra và khóa nhân viên
+    // Tìm nhân viên và khóa dòng để người khác không sửa cùng lúc
     const [nhanVien] = await connection.query(
       `SELECT ID_NhanVien, Ho_Ten, Trang_Thai
        FROM NhanVien
@@ -713,6 +711,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
         message: "Không tìm thấy nhân viên",
       });
     }
+    // Kiểm tra nhân viên có thuộc phạm vi công ty của người đăng nhập không
     if (!(await trongPhamVi(req, inputid))) {
       await connection.rollback();
 
@@ -720,7 +719,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
         message: "Không tìm thấy nhân viên",
       });
     }
-    // 3. Nếu trạng thái không thay đổi
+    // Đã ở trạng thái yêu cầu thì không cần làm gì
     if (nhanVien[0].Trang_Thai === inputTrang_Thai) {
       await connection.commit();
 
@@ -731,14 +730,11 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
       });
     }
 
-    // 4. Nếu yêu cầu chuyển sang nghỉ việc
+    // Trường hợp chuyển sang nghỉ việc
     if (inputTrang_Thai === 0) {
-      // 4.1 Kiểm tra quan hệ quản lý hiện tại
-      // và những quan hệ được lên lịch trong tương lai.
-      // Kiểm tra cả hai vai trò:
-      // - Người quản lý
-      // - Người được quản lý
-      // 1 bắt đầu từ hôm nay, 2 là đang chờ, và 0 la hết hiệu lực
+      // Tìm quan hệ quản lý còn hiệu lực hoặc sắp có hiệu lực,
+      // cả khi là người quản lý lẫn người được quản lý
+      // Tinh_Trang: 1 = đang hiệu lực, 2 = đang chờ
       const [quanHeQuanLy] = await connection.query(
         `SELECT
            ID_BanQuanLy,
@@ -767,7 +763,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
         [inputid, inputid],
       );
 
-      // 4.2 Nếu còn quan hệ quản lý thì từ chối
+      // Còn quan hệ quản lý thì từ chối
       if (quanHeQuanLy.length > 0) {
         await connection.rollback();
 
@@ -779,7 +775,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
         });
       }
 
-      // 4.3 kiểm tra nhân viên có đang đảm nhiệm chức vụ hay không.
+      // Tìm chức vụ đang đảm nhiệm hoặc chờ hiệu lực
       const [dangDamNhiem] = await connection.query(
         `SELECT
       nvcv.ID_NhanVien_ChucVu,
@@ -817,7 +813,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
         });
       }
 
-      // 4.4 Chuyển trạng thái nhân viên thành nghỉ việc
+      // Không còn vướng gì thì chuyển sang nghỉ việc
       await connection.query(
         `UPDATE NhanVien
          SET Trang_Thai = 0
@@ -825,7 +821,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
         [inputid],
       );
 
-      // 4.5 Hoàn tất transaction
+      // Lưu thay đổi
       await connection.commit();
 
       return res.status(200).json({
@@ -836,8 +832,7 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
       });
     }
 
-    // 5. Nhân viên quay lại làm việc
-    // Không tự khôi phục chức vụ và quản lý cũ
+    // Trường hợp quay lại làm việc (không tự khôi phục chức vụ và quản lý cũ)
     await connection.query(
       `UPDATE NhanVien
        SET Trang_Thai = 1
