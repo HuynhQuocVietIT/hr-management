@@ -152,12 +152,24 @@ router.get("/me", async (req, res) => {
     ) {
       return res.status(401).json({ message: "không tìm thấy tài khoản" });
     }
+    const [quyen] = await db.query(
+      `SELECT DISTINCT q.Ma_Quyen, vq.Pham_Vi
+       FROM TaiKhoan_VaiTro tv
+       JOIN VaiTro v ON v.ID_VaiTro = tv.ID_VaiTro
+       JOIN VaiTro_Quyen vq ON vq.ID_VaiTro = v.ID_VaiTro
+       JOIN Quyen q ON q.ID_Quyen = vq.ID_Quyen
+       WHERE tv.ID_TaiKhoan = ?
+         AND v.Trang_Thai = 1`,
+      [req.session.ID_TaiKhoan],
+    );
+
     res.json({
       nhanVien: {
         ID_NhanVien: taiKhoan.ID_NhanVien,
         Ma_NhanVien: taiKhoan.Ma_NhanVien,
         Ho_Ten: taiKhoan.Ho_Ten,
       },
+      quyen,
     });
   } catch (err) {
     console.error(err);

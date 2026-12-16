@@ -17,38 +17,44 @@ import BoNhiemChucVu from "./pages/BoNhiemChucVu";
 import NhanVienChiTiet from "./pages/ChiTietNhanViet";
 import NhanVienChucVu from "./pages/NhanVienChucVu";
 import Login from "./pages/Login";
-
-
+import CanQuyen from "./components/CanQuyen";
 function App() {
   return (
-     // App.jsx
-<Routes>
-  {/* Mọi route nằm trong LayoutComp thì đều có sidebar */}
-  <Route element={<LayoutComp />}>
-    <Route path="/" element={< HeaderComp/>} />
+    // App.jsx
+    <Routes>
+      {/* Mọi route nằm trong LayoutComp thì đều có sidebar */}
+      <Route element={<LayoutComp />}>
+        <Route path="/" element={<HeaderComp />} />
 
-    <Route path="/DanhMucCongTy" element={<DanhMucCongTy/>} />
-    <Route path="/CongTyCreate" element={<CongTyCreate/>} />
-    <Route path="/CongTyUpdate/:id" element={<CongTyUpdate />} />
+        <Route path="/DanhMucCongTy" element={<DanhMucCongTy />} />
+        <Route
+          path="/CongTyCreate"
+          element={
+            <CanQuyen ma="COM_CREATE" phamVi="ALL" veTrang="/DanhMucCongTy">
+              <CongTyCreate />
+            </CanQuyen>
+          }
+        />
+        <Route path="/CongTyUpdate/:id" element={<CongTyUpdate />} />
 
-    <Route path="/DanhMucPhongBan" element={<DanhMucPhongBan/>} />
-    <Route path="/PhongBanCreate" element={<PhongBanCreate/>} />
-    <Route path="/PhongBanUpdate/:id" element={<PhongBanUpdate />} />
-    
-    <Route path="/DanhMucChucVu" element={< DanhMucChucVu/>} />
-    <Route path="/ChucVuCreate" element={< ChucVuCreate/>} />
-    <Route path="/ChucVuUpdate/:id" element={<ChucVuUpdate />} />
+        <Route path="/DanhMucPhongBan" element={<DanhMucPhongBan />} />
+        <Route path="/PhongBanCreate" element={<PhongBanCreate />} />
+        <Route path="/PhongBanUpdate/:id" element={<PhongBanUpdate />} />
 
-    <Route path="/DanhMucNhanVien" element={<DanhMucNhanVien />} />
-    <Route path="/NhanVienCreate" element={<NhanVienCreate/>} />
-    <Route path="/NhanVienUpdate/:id" element={<NhanVienUpdate />} />
-    <Route path="/BoNhiemChucVu/:id?" element={<BoNhiemChucVu />} />
+        <Route path="/DanhMucChucVu" element={<DanhMucChucVu />} />
+        <Route path="/ChucVuCreate" element={<ChucVuCreate />} />
+        <Route path="/ChucVuUpdate/:id" element={<ChucVuUpdate />} />
 
-    <Route path="/NhanVienChiTiet/:id" element={<NhanVienChiTiet />} />
-    <Route path="/NhanVienChucVu" element={<NhanVienChucVu />} />
-  </Route>
-    <Route path="/Login" element={<Login />} />
-</Routes>
+        <Route path="/DanhMucNhanVien" element={<DanhMucNhanVien />} />
+        <Route path="/NhanVienCreate" element={<NhanVienCreate />} />
+        <Route path="/NhanVienUpdate/:id" element={<NhanVienUpdate />} />
+        <Route path="/BoNhiemChucVu/:id?" element={<BoNhiemChucVu />} />
+
+        <Route path="/NhanVienChiTiet/:id" element={<NhanVienChiTiet />} />
+        <Route path="/NhanVienChucVu" element={<NhanVienChucVu />} />
+      </Route>
+      <Route path="/Login" element={<Login />} />
+    </Routes>
   );
 }
 export default App;

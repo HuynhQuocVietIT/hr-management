@@ -1,14 +1,39 @@
 const express = require("express");
 const db = require("../config/db");
 const { randomBytes } = require("node:crypto");
+const phanQuyen = require("../middleware/phanQuyen");
 // tạo router.
 const router = express.Router();
 // viết các api backend
+// Công ty này có nằm trong phạm vi của người đang đăng nhập không
+// Dùng lại req.dsCongTy do phanQuyen đã tra sẵn, không hỏi DB thêm
+async function trongPhamVi(req, idCongTy) {
+  // ALL: công ty nào cũng được
+  if (req.phamVi.includes("ALL")) return true;
 
+  // COMPANY nhưng không tìm ra công ty nào của họ: không được xem gì
+  if (req.dsCongTy.length === 0) return false;
+
+  // Công ty đang xem phải nằm trong danh sách công ty của họ
+  return req.dsCongTy.includes(idCongTy);
+}
 //GET api lấy danh sách công ty.
-router.get("/", async (req, res) => {
+router.get("/", phanQuyen("COM_VIEW"), async (req, res) => {
   try {
-    const [rows] = await db.query("SELECT * FROM CongTy");
+    let dieuKien = "";
+    const thamSo = [];
+
+    // Không phải ALL: chỉ được thấy công ty của mình
+    if (!req.phamVi.includes("ALL")) {
+      // Không tìm ra công ty nào thì không có gì để xem
+      if (req.dsCongTy.length === 0) {
+        return res.json([]);
+      }
+      dieuKien = "WHERE ID_CongTy IN (?)";
+      thamSo.push(req.dsCongTy);
+    }
+
+    const [rows] = await db.query(`SELECT * FROM CongTy ${dieuKien}`, thamSo);
     res.json(rows);
   } catch (err) {
     console.error(err);
@@ -18,18 +43,24 @@ router.get("/", async (req, res) => {
   }
 });
 // GET api lấy thông tin công ty theo ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", phanQuyen("COM_VIEW"), async (req, res) => {
   try {
-    const [rows] = await db.query("SELECT * FROM CongTy WHERE ID_CongTy = ?", [
-      req.params.id,
-    ]);
+    const inputid = Number(req.params.id);
 
-    if (rows.length === 0) {
-      return res.status(404).json({
-        message: "Không có công ty trong data",
-      });
+    if (!Number.isSafeInteger(inputid) || inputid <= 0) {
+      return res.status(400).json({ message: "ID công ty không hợp lệ" });
     }
 
+    if (!(await trongPhamVi(req, inputid))) {
+      return res.status(404).json({ message: "Không có công ty trong data" });
+    }
+
+    const [rows] = await db.query("SELECT * FROM CongTy WHERE ID_CongTy = ?", [
+      inputid,
+    ]);
+    if (rows.length === 0) {
+      return res.status(404).json({ message: "Không có công ty trong data" });
+    }
     res.json(rows[0]);
   } catch (err) {
     console.error(err);
@@ -39,7 +70,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 //POST api thêm công ty
-router.post("/", async (req, res) => {
+router.post("/", phanQuyen("COM_CREATE"), async (req, res) => {
   const {
     inputTen_CongTy,
     inputID_CongTyCha,
@@ -47,10 +78,13 @@ router.post("/", async (req, res) => {
     inputSDT_CongTy,
     inputEmail_CongTy,
   } = req.body ?? {};
-
   // let vì bên dưới sẽ đổi "" thành null (sau khi đã kiểm tra xong)
   let { inputNgay_ThanhLap } = req.body ?? {};
-
+  if (!req.phamVi.includes("ALL")) {
+    return res.status(403).json({
+      message: "Chỉ cấp tập đoàn được tạo công ty",
+    });
+  }
   // 1. Kiểm tra tên công ty
   if (
     typeof inputTen_CongTy !== "string" ||
@@ -252,7 +286,7 @@ router.post("/", async (req, res) => {
 });
 //PUT api cập nhật công ty theo id.
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", phanQuyen("COM_UPDATE"), async (req, res) => {
   const inputid = Number(req.params.id);
 
   const {
@@ -521,7 +555,7 @@ router.put("/:id", async (req, res) => {
 // PATCH /trang-thai/:id  (đổi trạng thái công ty)
 // Ngừng từ dưới lên: không còn phòng ban và công ty con hoạt động.
 // Mở lại từ trên xuống: công ty cha (nếu có) phải đang hoạt động.
-router.patch("/trang-thai/:id", async (req, res) => {
+router.patch("/trang-thai/:id", phanQuyen("COM_STATUS"), async (req, res) => {
   const inputid = Number(req.params.id);
   const { inputTrang_Thai } = req.body ?? {};
 

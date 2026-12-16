@@ -7,12 +7,16 @@ export default function LayoutComp() {
   // Ẩn / hiện sidebar bằng nút ☰
   const [hienMenu, setHienMenu] = useState(true);
   const [nguoiDung, setNguoiDung] = useState(null);
+  const [quyen, setQuyen] = useState(null);
 
   useEffect(() => {
     goiApi("/Auth/me")
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
       .then(({ ok, data }) => {
-        if (ok) setNguoiDung(data.nhanVien);
+        if (ok) {
+          setNguoiDung(data.nhanVien);
+          setQuyen(data.quyen);
+        }
       });
   }, []);
 
@@ -102,7 +106,7 @@ export default function LayoutComp() {
 
         {/* ===== NỘI DUNG: Outlet là chỗ hiện trang theo đường dẫn ===== */}
         <div className="p-3">
-          <Outlet />
+          <Outlet context={{quyen}} />
         </div>
       </div>
     </div>
