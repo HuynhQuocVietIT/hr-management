@@ -60,7 +60,7 @@ const CongTyUpdate = () => {
         inputNgay_ThanhLap: Ngay_ThanhLap,
       }),
     }).finally(() => {
-      navigate("/");
+      navigate("/DanhMucCongTy");
     });
   }
 

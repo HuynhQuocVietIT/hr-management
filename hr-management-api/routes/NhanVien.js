@@ -1,10 +1,35 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const phanQuyen = require("../middleware/phanQuyen");
 const crypto = require("node:crypto");
 //GET  api lấy danh sách nhân viên
-router.get("/", async (req, res) => {
+router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
   try {
+    // 1. Lấy nhân viên theo phạm vi
+    let dieuKien = "";
+    const thamSo = [];
+
+    if (!req.phamVi.includes("ALL")) {
+      // Không có công ty nào còn hiệu lực thì không thấy ai
+      if (req.dsCongTy.length === 0) {
+        return res.status(200).json({
+          message: "Lấy danh sách nhân viên thành công",
+          data: [],
+        });
+      }
+      dieuKien = `WHERE (
+        ID_NhanVien IN (
+          SELECT nvcv.ID_NhanVien
+          FROM NhanVien_ChucVu nvcv
+          JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+          JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
+          WHERE pb.ID_CongTy IN (?)
+        )
+        OR ID_NhanVien NOT IN (SELECT ID_NhanVien FROM NhanVien_ChucVu)
+      )`;
+      thamSo.push(req.dsCongTy);
+    }
     // 1. Lấy toàn bộ nhân viên
     const [nhanVien] = await db.query(
       `SELECT
@@ -18,8 +43,10 @@ router.get("/", async (req, res) => {
           Dia_Chi,
           Ngay_VaoLam,
           Trang_Thai
-       FROM NhanVien
-       ORDER BY ID_NhanVien DESC`
+              FROM NhanVien
+       ${dieuKien}
+       ORDER BY ID_NhanVien DESC`,
+      thamSo,
     );
 
     // 2. Lấy toàn bộ phân công chức vụ
@@ -70,7 +97,7 @@ router.get("/", async (req, res) => {
        ORDER BY
          NVCV.La_Chinh DESC,
          NVCV.Ngay_BatDau DESC,
-         NVCV.ID_NhanVien_ChucVu DESC`
+         NVCV.ID_NhanVien_ChucVu DESC`,
     );
 
     // 3. Gom chức vụ theo ID nhân viên
@@ -89,34 +116,32 @@ router.get("/", async (req, res) => {
     // 4. Gắn danh sách chức vụ vào từng nhân viên
     const ketQua = nhanVien.map((nv) => ({
       ...nv,
-      DanhSachChucVu:
-        chucVuTheoNhanVien.get(nv.ID_NhanVien) || []
+      DanhSachChucVu: chucVuTheoNhanVien.get(nv.ID_NhanVien) || [],
     }));
 
     // 5. Trả kết quả
     return res.status(200).json({
       message: "Lấy danh sách nhân viên thành công",
-      data: ketQua
+      data: ketQua,
     });
-
   } catch (err) {
     console.error("Lỗi lấy danh sách nhân viên:", err);
 
     return res.status(500).json({
-      message: "Lỗi máy chủ"
+      message: "Lỗi máy chủ",
     });
   }
 });
 
 // GET api lấy chi tiết nhân viên theo id
-router.get("/:id", async (req, res) => {
+router.get("/:id", phanQuyen("EMP_VIEW"), async (req, res) => {
   try {
     const inputid = Number(req.params.id);
 
     // 1. Kiểm tra ID nhân viên
     if (!Number.isSafeInteger(inputid) || inputid <= 0) {
       return res.status(400).json({
-        message: "ID nhân viên không hợp lệ"
+        message: "ID nhân viên không hợp lệ",
       });
     }
 
@@ -135,12 +160,12 @@ router.get("/:id", async (req, res) => {
           Trang_Thai
        FROM NhanVien
        WHERE ID_NhanVien = ?`,
-      [inputid]
+      [inputid],
     );
 
     if (nhanVien.length === 0) {
       return res.status(404).json({
-        message: "Không tìm thấy nhân viên"
+        message: "Không tìm thấy nhân viên",
       });
     }
 
@@ -194,7 +219,7 @@ router.get("/:id", async (req, res) => {
          NVCV.La_Chinh DESC,
          NVCV.Ngay_BatDau DESC,
          NVCV.ID_NhanVien_ChucVu DESC`,
-      [inputid]
+      [inputid],
     );
 
     // 4. Lấy danh sách thân nhân của nhân viên
@@ -212,26 +237,25 @@ router.get("/:id", async (req, res) => {
        FROM ThanNhan
        WHERE ID_NhanVien = ?
        ORDER BY ID_ThanNhan`,
-      [inputid]
+      [inputid],
     );
 
     // 5. Trả kết quả
     return res.status(200).json({
       ...nhanVien[0],
       DanhSachChucVu: danhSachChucVu,
-      DanhSachThanNhan: danhSachThanNhan
+      DanhSachThanNhan: danhSachThanNhan,
     });
-
   } catch (err) {
     console.error("Lỗi lấy chi tiết nhân viên:", err);
 
     return res.status(500).json({
-      message: "Lỗi máy chủ"
+      message: "Lỗi máy chủ",
     });
   }
 });
 //PUT api câp nhật nhân viên
-router.put("/:id", async (req, res) => {
+router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
   const inputid = Number(req.params.id);
 
   const {
@@ -241,13 +265,13 @@ router.put("/:id", async (req, res) => {
     inputSDT_NhanVien,
     inputEmail_NhanVien,
     inputDia_Chi,
-    inputNgay_VaoLam
+    inputNgay_VaoLam,
   } = req.body;
 
   // 1. Kiểm tra ID nhân viên
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
     return res.status(400).json({
-      message: "ID nhân viên không hợp lệ"
+      message: "ID nhân viên không hợp lệ",
     });
   }
 
@@ -258,7 +282,7 @@ router.put("/:id", async (req, res) => {
     inputHo_Ten.trim().length > 100
   ) {
     return res.status(400).json({
-      message: "Họ tên nhân viên không hợp lệ"
+      message: "Họ tên nhân viên không hợp lệ",
     });
   }
 
@@ -266,16 +290,13 @@ router.put("/:id", async (req, res) => {
   // Quy ước tạm: 0 = Nữ, 1 = Nam
   if (![0, 1].includes(inputGioi_Tinh)) {
     return res.status(400).json({
-      message: "Giới tính không hợp lệ"
+      message: "Giới tính không hợp lệ",
     });
   }
 
   // 4. Hàm kiểm tra ngày YYYY-MM-DD
   const ngayHopLe = (giaTri) => {
-    if (
-      typeof giaTri !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(giaTri)
-    ) {
+    if (typeof giaTri !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(giaTri)) {
       return false;
     }
 
@@ -290,13 +311,13 @@ router.put("/:id", async (req, res) => {
   // 5. Kiểm tra ngày sinh và ngày vào làm
   if (!ngayHopLe(inputNgay_Sinh)) {
     return res.status(400).json({
-      message: "Ngày sinh không hợp lệ"
+      message: "Ngày sinh không hợp lệ",
     });
   }
 
   if (!ngayHopLe(inputNgay_VaoLam)) {
     return res.status(400).json({
-      message: "Ngày vào làm không hợp lệ"
+      message: "Ngày vào làm không hợp lệ",
     });
   }
 
@@ -305,18 +326,18 @@ router.put("/:id", async (req, res) => {
     timeZone: "Asia/Ho_Chi_Minh",
     year: "numeric",
     month: "2-digit",
-    day: "2-digit"
+    day: "2-digit",
   }).format(new Date());
 
   if (inputNgay_Sinh > homNay) {
     return res.status(400).json({
-      message: "Ngày sinh không được lớn hơn ngày hiện tại"
+      message: "Ngày sinh không được lớn hơn ngày hiện tại",
     });
   }
 
   if (inputNgay_VaoLam < inputNgay_Sinh) {
     return res.status(400).json({
-      message: "Ngày vào làm không được trước ngày sinh"
+      message: "Ngày vào làm không được trước ngày sinh",
     });
   }
 
@@ -327,20 +348,18 @@ router.put("/:id", async (req, res) => {
     inputSDT_NhanVien.trim().length > 13
   ) {
     return res.status(400).json({
-      message: "Số điện thoại nhân viên không hợp lệ"
+      message: "Số điện thoại nhân viên không hợp lệ",
     });
   }
 
   // 7. Kiểm tra email: VARCHAR(100)
   if (
     typeof inputEmail_NhanVien !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-      inputEmail_NhanVien.trim()
-    ) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail_NhanVien.trim()) ||
     inputEmail_NhanVien.trim().length > 100
   ) {
     return res.status(400).json({
-      message: "Email nhân viên không hợp lệ"
+      message: "Email nhân viên không hợp lệ",
     });
   }
 
@@ -351,7 +370,7 @@ router.put("/:id", async (req, res) => {
     inputDia_Chi.trim().length > 255
   ) {
     return res.status(400).json({
-      message: "Địa chỉ không hợp lệ"
+      message: "Địa chỉ không hợp lệ",
     });
   }
 
@@ -361,12 +380,12 @@ router.put("/:id", async (req, res) => {
       `SELECT ID_NhanVien
        FROM NhanVien
        WHERE ID_NhanVien = ?`,
-      [inputid]
+      [inputid],
     );
 
     if (nhanVien.length === 0) {
       return res.status(404).json({
-        message: "Không tìm thấy nhân viên"
+        message: "Không tìm thấy nhân viên",
       });
     }
 
@@ -389,31 +408,30 @@ router.put("/:id", async (req, res) => {
         inputEmail_NhanVien.trim(),
         inputDia_Chi.trim(),
         inputNgay_VaoLam,
-        inputid
-      ]
+        inputid,
+      ],
     );
 
     return res.status(200).json({
-      message: "Cập nhật thông tin nhân viên thành công"
+      message: "Cập nhật thông tin nhân viên thành công",
     });
-
   } catch (err) {
     console.error("Lỗi cập nhật nhân viên:", err);
 
     // Trùng số điện thoại hoặc email
     if (err.code === "ER_DUP_ENTRY") {
       return res.status(409).json({
-        message: "Số điện thoại hoặc email đã được sử dụng"
+        message: "Số điện thoại hoặc email đã được sử dụng",
       });
     }
 
     return res.status(500).json({
-      message: "Lỗi máy chủ"
+      message: "Lỗi máy chủ",
     });
   }
 });
 //POST  api thêm nhân viên
-router.post("/", async (req, res) => {
+router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
   const {
     inputHo_Ten,
     inputGioi_Tinh,
@@ -422,7 +440,7 @@ router.post("/", async (req, res) => {
     inputEmail_NhanVien,
     inputDia_Chi,
     inputNgay_VaoLam,
-    inputTrang_Thai
+    inputTrang_Thai,
   } = req.body;
 
   // 1. Kiểm tra họ tên
@@ -432,7 +450,7 @@ router.post("/", async (req, res) => {
     inputHo_Ten.trim().length > 100
   ) {
     return res.status(400).json({
-      message: "Họ tên nhân viên không hợp lệ"
+      message: "Họ tên nhân viên không hợp lệ",
     });
   }
 
@@ -440,16 +458,13 @@ router.post("/", async (req, res) => {
   // Tạm quy ước 0 = Nữ, 1 = Nam
   if (![0, 1].includes(inputGioi_Tinh)) {
     return res.status(400).json({
-      message: "Giới tính không hợp lệ"
+      message: "Giới tính không hợp lệ",
     });
   }
 
   // 3. Hàm kiểm tra ngày YYYY-MM-DD
   const ngayHopLe = (giaTri) => {
-    if (
-      typeof giaTri !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(giaTri)
-    ) {
+    if (typeof giaTri !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(giaTri)) {
       return false;
     }
 
@@ -464,14 +479,14 @@ router.post("/", async (req, res) => {
   // 4. Kiểm tra ngày sinh
   if (!ngayHopLe(inputNgay_Sinh)) {
     return res.status(400).json({
-      message: "Ngày sinh không hợp lệ"
+      message: "Ngày sinh không hợp lệ",
     });
   }
 
   // 5. Kiểm tra ngày vào làm
   if (!ngayHopLe(inputNgay_VaoLam)) {
     return res.status(400).json({
-      message: "Ngày vào làm không hợp lệ"
+      message: "Ngày vào làm không hợp lệ",
     });
   }
 
@@ -480,18 +495,18 @@ router.post("/", async (req, res) => {
     timeZone: "Asia/Ho_Chi_Minh",
     year: "numeric",
     month: "2-digit",
-    day: "2-digit"
+    day: "2-digit",
   }).format(new Date());
 
   if (inputNgay_Sinh > homNay) {
     return res.status(400).json({
-      message: "Ngày sinh không được lớn hơn ngày hiện tại"
+      message: "Ngày sinh không được lớn hơn ngày hiện tại",
     });
   }
 
   if (inputNgay_VaoLam < inputNgay_Sinh) {
     return res.status(400).json({
-      message: "Ngày vào làm không được trước ngày sinh"
+      message: "Ngày vào làm không được trước ngày sinh",
     });
   }
 
@@ -502,20 +517,18 @@ router.post("/", async (req, res) => {
     inputSDT_NhanVien.trim().length > 13
   ) {
     return res.status(400).json({
-      message: "Số điện thoại nhân viên không hợp lệ"
+      message: "Số điện thoại nhân viên không hợp lệ",
     });
   }
 
   // 7. Kiểm tra email
   if (
     typeof inputEmail_NhanVien !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-      inputEmail_NhanVien.trim()
-    ) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail_NhanVien.trim()) ||
     inputEmail_NhanVien.trim().length > 100
   ) {
     return res.status(400).json({
-      message: "Email nhân viên không hợp lệ"
+      message: "Email nhân viên không hợp lệ",
     });
   }
 
@@ -526,14 +539,14 @@ router.post("/", async (req, res) => {
     inputDia_Chi.trim().length > 255
   ) {
     return res.status(400).json({
-      message: "Địa chỉ không hợp lệ"
+      message: "Địa chỉ không hợp lệ",
     });
   }
 
   // Kiểm tra trạng thái: 0 = Nghỉ việc, 1 = Đang làm
   if (![0, 1].includes(inputTrang_Thai)) {
     return res.status(400).json({
-      message: "Trạng thái phải là 0 hoặc 1"
+      message: "Trạng thái phải là 0 hoặc 1",
     });
   }
 
@@ -570,8 +583,8 @@ router.post("/", async (req, res) => {
         inputEmail_NhanVien.trim(),
         inputDia_Chi.trim(),
         inputNgay_VaoLam,
-        inputTrang_Thai
-      ]
+        inputTrang_Thai,
+      ],
     );
 
     // 11. Sinh mã nhân viên theo ID vừa tạo
@@ -581,7 +594,7 @@ router.post("/", async (req, res) => {
       `UPDATE NhanVien
        SET Ma_NhanVien = ?
        WHERE ID_NhanVien = ?`,
-      [maNhanVien, result.insertId]
+      [maNhanVien, result.insertId],
     );
 
     await connection.commit();
@@ -589,9 +602,8 @@ router.post("/", async (req, res) => {
     return res.status(201).json({
       message: "Thêm nhân viên thành công",
       ID_NhanVien: result.insertId,
-      Ma_NhanVien: maNhanVien
+      Ma_NhanVien: maNhanVien,
     });
-
   } catch (err) {
     if (connection) {
       try {
@@ -605,14 +617,13 @@ router.post("/", async (req, res) => {
 
     if (err.code === "ER_DUP_ENTRY") {
       return res.status(409).json({
-        message: "Số điện thoại hoặc email đã được sử dụng"
+        message: "Số điện thoại hoặc email đã được sử dụng",
       });
     }
 
     return res.status(500).json({
-      message: "Lỗi máy chủ"
+      message: "Lỗi máy chủ",
     });
-
   } finally {
     if (connection) {
       connection.release();
@@ -621,20 +632,20 @@ router.post("/", async (req, res) => {
 });
 //PATCH  api chuyển đổi trạng thái
 
-router.patch("/trang-thai/:id", async (req, res) => {
+router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
   const inputid = Number(req.params.id);
   const { inputTrang_Thai } = req.body ?? {};
 
   // 1. Kiểm tra dữ liệu đầu vào
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
     return res.status(400).json({
-      message: "ID nhân viên không hợp lệ"
+      message: "ID nhân viên không hợp lệ",
     });
   }
 
   if (![0, 1].includes(inputTrang_Thai)) {
     return res.status(400).json({
-      message: "Trạng thái phải là 0 hoặc 1"
+      message: "Trạng thái phải là 0 hoặc 1",
     });
   }
 
@@ -650,14 +661,14 @@ router.patch("/trang-thai/:id", async (req, res) => {
        FROM NhanVien
        WHERE ID_NhanVien = ?
        FOR UPDATE`,
-      [inputid]
+      [inputid],
     );
 
     if (nhanVien.length === 0) {
       await connection.rollback();
 
       return res.status(404).json({
-        message: "Không tìm thấy nhân viên"
+        message: "Không tìm thấy nhân viên",
       });
     }
 
@@ -668,13 +679,12 @@ router.patch("/trang-thai/:id", async (req, res) => {
       return res.status(200).json({
         message: "Nhân viên đã ở trạng thái yêu cầu",
         ID_NhanVien: inputid,
-        Trang_Thai: inputTrang_Thai
+        Trang_Thai: inputTrang_Thai,
       });
     }
 
     // 4. Nếu yêu cầu chuyển sang nghỉ việc
     if (inputTrang_Thai === 0) {
-
       // 4.1 Kiểm tra quan hệ quản lý hiện tại
       // và những quan hệ được lên lịch trong tương lai.
       // Kiểm tra cả hai vai trò:
@@ -706,7 +716,7 @@ router.patch("/trang-thai/:id", async (req, res) => {
            OR Ngay_KetThuc >= CURDATE()
          )
          FOR UPDATE`,
-        [inputid, inputid]
+        [inputid, inputid],
       );
 
       // 4.2 Nếu còn quan hệ quản lý thì từ chối
@@ -717,13 +727,13 @@ router.patch("/trang-thai/:id", async (req, res) => {
           message:
             "Nhân viên còn quan hệ quản lý chưa xử lý. " +
             "Vui lòng kết thúc hoặc hủy quan hệ quản lý trước.",
-          DanhSachQuanHeQuanLy: quanHeQuanLy
+          DanhSachQuanHeQuanLy: quanHeQuanLy,
         });
       }
 
       // 4.3 kiểm tra nhân viên có đang đảm nhiệm chức vụ hay không.
-const [dangDamNhiem] = await connection.query(
-  `SELECT
+      const [dangDamNhiem] = await connection.query(
+        `SELECT
       nvcv.ID_NhanVien_ChucVu,
       nvcv.ID_NhanVien,
       nvcv.ID_ChucVu,
@@ -745,26 +755,26 @@ const [dangDamNhiem] = await connection.query(
        OR nvcv.Ngay_KetThuc >= CURDATE()
      )
    FOR UPDATE`,
-  [inputid]
-);
+        [inputid],
+      );
 
-if (dangDamNhiem.length > 0) {
-  await connection.rollback();
+      if (dangDamNhiem.length > 0) {
+        await connection.rollback();
 
-  return res.status(409).json({
-    message:
-      "Nhân viên còn chức vụ đang đảm nhiệm hoặc chờ hiệu lực. " +
-      "Vui lòng kết thúc hoặc hủy phân công trước khi nghỉ việc.",
-    DanhSachChucVu: dangDamNhiem
-  });
-}
+        return res.status(409).json({
+          message:
+            "Nhân viên còn chức vụ đang đảm nhiệm hoặc chờ hiệu lực. " +
+            "Vui lòng kết thúc hoặc hủy phân công trước khi nghỉ việc.",
+          DanhSachChucVu: dangDamNhiem,
+        });
+      }
 
       // 4.4 Chuyển trạng thái nhân viên thành nghỉ việc
       await connection.query(
         `UPDATE NhanVien
          SET Trang_Thai = 0
          WHERE ID_NhanVien = ?`,
-        [inputid]
+        [inputid],
       );
 
       // 4.5 Hoàn tất transaction
@@ -774,7 +784,7 @@ if (dangDamNhiem.length > 0) {
         message: "Chuyển nhân viên sang nghỉ việc thành công",
         ID_NhanVien: inputid,
         Ho_Ten: nhanVien[0].Ho_Ten,
-        Trang_Thai: 0
+        Trang_Thai: 0,
       });
     }
 
@@ -784,7 +794,7 @@ if (dangDamNhiem.length > 0) {
       `UPDATE NhanVien
        SET Trang_Thai = 1
        WHERE ID_NhanVien = ?`,
-      [inputid]
+      [inputid],
     );
 
     await connection.commit();
@@ -793,9 +803,8 @@ if (dangDamNhiem.length > 0) {
       message: "Chuyển nhân viên sang đang làm thành công",
       ID_NhanVien: inputid,
       Ho_Ten: nhanVien[0].Ho_Ten,
-      Trang_Thai: 1
+      Trang_Thai: 1,
     });
-
   } catch (err) {
     if (connection) {
       try {
@@ -808,9 +817,8 @@ if (dangDamNhiem.length > 0) {
     console.error("Lỗi cập nhật trạng thái nhân viên:", err);
 
     return res.status(500).json({
-      message: "Lỗi máy chủ"
+      message: "Lỗi máy chủ",
     });
-
   } finally {
     if (connection) {
       connection.release();

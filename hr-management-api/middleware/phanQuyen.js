@@ -21,6 +21,24 @@ function phanQuyen(maQuyen) {
       }
 
       req.phamVi = rows.map((dong) => dong.Pham_Vi);
+      req.dsCongTy = [];
+
+      if (!req.phamVi.includes("ALL") && req.phamVi.includes("COMPANY")) {
+        const [congTy] = await db.query(
+          `SELECT DISTINCT pb.ID_CongTy
+           FROM TaiKhoan tk
+           JOIN NhanVien_ChucVu nvcv ON nvcv.ID_NhanVien = tk.ID_NhanVien
+           JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+           JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
+           WHERE tk.ID_TaiKhoan = ? AND nvcv.Trang_Thai = 1
+             AND nvcv.Ngay_BatDau <= CURDATE()
+             AND (nvcv.Ngay_KetThuc IS NULL OR nvcv.Ngay_KetThuc >= CURDATE())`,
+          [req.session.ID_TaiKhoan],
+        );
+        req.dsCongTy = congTy.map((dong) => dong.ID_CongTy);
+        
+      }
+     
       next();
       // bước 3: cho qua hoặc chặn
     } catch (err) {

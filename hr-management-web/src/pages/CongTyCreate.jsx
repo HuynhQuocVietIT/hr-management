@@ -43,7 +43,7 @@ const CongTyCreate = () => {
         inputNgay_ThanhLap: Ngay_ThanhLap === "" ? "" : Ngay_ThanhLap,
       }),
     }).finally(() => {
-      navigate("/");
+      navigate("/DanhMucCongTy");
     });
   }
 
