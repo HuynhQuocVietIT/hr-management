@@ -14,11 +14,17 @@ const NhanVienUpdate = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [chiTiet, setChiTiet] = useState(null);
+  const [loi, setLoi] = useState("");
   const xemThongTinNhanVien = async (id) => {
     await goiApi("/NhanVien/" + id)
-      .then((res) => res.json())
-      .then((res) => {
-        setChiTiet(res);
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) {
+          // 403, 404: hiện thông báo của API thay vì vẽ trang trống
+          setLoi(data.message);
+          return;
+        }
+        setChiTiet(data);
       });
   };
   useEffect(() => {
@@ -68,6 +74,26 @@ const NhanVienUpdate = () => {
     });
   }
 
+  if (loi !== "")
+    return (
+      <div
+        className="card border-0 shadow-sm mx-auto"
+        style={{ maxWidth: 600 }}
+      >
+        <div className="card-body text-center p-4">
+          <i className="bi bi-exclamation-triangle fs-1 text-warning"></i>
+          <p className="mt-2 mb-3">{loi}</p>
+          <button
+            className="btn rounded-pill btn-outline-secondary px-4"
+            type="button"
+            onClick={() => navigate("/DanhMucNhanVien")}
+          >
+            <i className="bi bi-arrow-left me-1"></i>
+            Quay lại
+          </button>
+        </div>
+      </div>
+    );
   if (chiTiet === null) return <p>Đang tải...</p>;
   return (
     <form

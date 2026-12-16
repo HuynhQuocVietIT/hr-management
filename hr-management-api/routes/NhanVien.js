@@ -3,21 +3,46 @@ const router = express.Router();
 const db = require("../config/db");
 const phanQuyen = require("../middleware/phanQuyen");
 const crypto = require("node:crypto");
-//GET  api lấy danh sách nhân viên
+
+// Nhân viên này có nằm trong phạm vi của người đang đăng nhập không?
+async function trongPhamVi(req, idNhanVien) {
+  if (req.phamVi.includes("ALL")) return true;
+  if (req.dsCongTy.length === 0) return false;
+
+  const [rows] = await db.query(
+    `SELECT 1 FROM NhanVien
+     WHERE ID_NhanVien = ?
+       AND (
+         ID_NhanVien IN (
+           SELECT nvcv.ID_NhanVien
+           FROM NhanVien_ChucVu nvcv
+           JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+           JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
+           WHERE pb.ID_CongTy IN (?)
+         )
+         OR ID_NhanVien NOT IN (SELECT ID_NhanVien FROM NhanVien_ChucVu)
+       )`,
+    [idNhanVien, req.dsCongTy],
+  );
+  return rows.length > 0;
+}
+
+// -------- API GET / : LẤY DANH SÁCH NHÂN VIÊN --------
 router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
   try {
-    // 1. Lấy nhân viên theo phạm vi
+    // Chuẩn bị điều kiện lọc theo phạm vi của người đăng nhập
     let dieuKien = "";
     const thamSo = [];
 
     if (!req.phamVi.includes("ALL")) {
-      // Không có công ty nào còn hiệu lực thì không thấy ai
+      // Phạm vi công ty nhưng chưa có công ty nào còn hiệu lực: trả danh sách trống
       if (req.dsCongTy.length === 0) {
         return res.status(200).json({
           message: "Lấy danh sách nhân viên thành công",
           data: [],
         });
       }
+      // Chỉ lấy nhân viên thuộc công ty của mình, hoặc nhân viên chưa có chức vụ nào
       dieuKien = `WHERE (
         ID_NhanVien IN (
           SELECT nvcv.ID_NhanVien
@@ -30,7 +55,7 @@ router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
       )`;
       thamSo.push(req.dsCongTy);
     }
-    // 1. Lấy toàn bộ nhân viên
+    // Lấy danh sách nhân viên (đã lọc theo phạm vi)
     const [nhanVien] = await db.query(
       `SELECT
           ID_NhanVien,
@@ -49,7 +74,7 @@ router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
       thamSo,
     );
 
-    // 2. Lấy toàn bộ phân công chức vụ
+    // Lấy các phân công chức vụ kèm phòng ban, công ty và tình trạng
     const [danhSachChucVu] = await db.query(
       `SELECT
           NVCV.ID_NhanVien_ChucVu,
@@ -100,7 +125,7 @@ router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
          NVCV.ID_NhanVien_ChucVu DESC`,
     );
 
-    // 3. Gom chức vụ theo ID nhân viên
+    // Gom chức vụ theo từng nhân viên
     const chucVuTheoNhanVien = new Map();
 
     for (const chucVu of danhSachChucVu) {
@@ -113,13 +138,13 @@ router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
       chucVuTheoNhanVien.get(idNhanVien).push(chucVu);
     }
 
-    // 4. Gắn danh sách chức vụ vào từng nhân viên
+    // Gắn danh sách chức vụ vào từng nhân viên
     const ketQua = nhanVien.map((nv) => ({
       ...nv,
       DanhSachChucVu: chucVuTheoNhanVien.get(nv.ID_NhanVien) || [],
     }));
 
-    // 5. Trả kết quả
+    // Trả danh sách về cho web
     return res.status(200).json({
       message: "Lấy danh sách nhân viên thành công",
       data: ketQua,
@@ -133,19 +158,27 @@ router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
   }
 });
 
-// GET api lấy chi tiết nhân viên theo id
+// -------- API GET /:id : LẤY CHI TIẾT NHÂN VIÊN --------
 router.get("/:id", phanQuyen("EMP_VIEW"), async (req, res) => {
   try {
     const inputid = Number(req.params.id);
 
-    // 1. Kiểm tra ID nhân viên
+    // Kiểm tra id trên đường dẫn là số nguyên dương
     if (!Number.isSafeInteger(inputid) || inputid <= 0) {
       return res.status(400).json({
         message: "ID nhân viên không hợp lệ",
       });
     }
 
-    // 2. Lấy thông tin nhân viên
+    // Kiểm tra nhân viên có thuộc phạm vi của người đăng nhập không
+    // Ngoài phạm vi thì báo không tìm thấy, để không lộ người đó có tồn tại
+    if (!(await trongPhamVi(req, inputid))) {
+      return res.status(404).json({
+        message: "Không tìm thấy nhân viên",
+      });
+    }
+
+    // Lấy hồ sơ nhân viên
     const [nhanVien] = await db.query(
       `SELECT
           ID_NhanVien,
@@ -163,13 +196,14 @@ router.get("/:id", phanQuyen("EMP_VIEW"), async (req, res) => {
       [inputid],
     );
 
+    // Không có nhân viên này trong database
     if (nhanVien.length === 0) {
       return res.status(404).json({
         message: "Không tìm thấy nhân viên",
       });
     }
 
-    // 3. Lấy danh sách chức vụ của nhân viên
+    // Lấy các chức vụ của nhân viên
     const [danhSachChucVu] = await db.query(
       `SELECT
           NVCV.ID_NhanVien_ChucVu,
@@ -222,7 +256,7 @@ router.get("/:id", phanQuyen("EMP_VIEW"), async (req, res) => {
       [inputid],
     );
 
-    // 4. Lấy danh sách thân nhân của nhân viên
+    // Lấy thân nhân của nhân viên
     const [danhSachThanNhan] = await db.query(
       `SELECT
           ID_ThanNhan,
@@ -240,7 +274,7 @@ router.get("/:id", phanQuyen("EMP_VIEW"), async (req, res) => {
       [inputid],
     );
 
-    // 5. Trả kết quả
+    // Trả chi tiết nhân viên về cho web
     return res.status(200).json({
       ...nhanVien[0],
       DanhSachChucVu: danhSachChucVu,
@@ -254,7 +288,8 @@ router.get("/:id", phanQuyen("EMP_VIEW"), async (req, res) => {
     });
   }
 });
-//PUT api câp nhật nhân viên
+
+// -------- API PUT /:id : CẬP NHẬT NHÂN VIÊN --------
 router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
   const inputid = Number(req.params.id);
 
@@ -268,14 +303,14 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     inputNgay_VaoLam,
   } = req.body;
 
-  // 1. Kiểm tra ID nhân viên
+  // Kiểm tra id trên đường dẫn là số nguyên dương
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
     return res.status(400).json({
       message: "ID nhân viên không hợp lệ",
     });
   }
 
-  // 2. Kiểm tra họ tên
+  // Kiểm tra họ tên: bắt buộc, tối đa 100 ký tự
   if (
     typeof inputHo_Ten !== "string" ||
     !inputHo_Ten.trim() ||
@@ -286,15 +321,14 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     });
   }
 
-  // 3. Kiểm tra giới tính
-  // Quy ước tạm: 0 = Nữ, 1 = Nam
+  // Kiểm tra giới tính: 0 = Nữ, 1 = Nam
   if (![0, 1].includes(inputGioi_Tinh)) {
     return res.status(400).json({
       message: "Giới tính không hợp lệ",
     });
   }
 
-  // 4. Hàm kiểm tra ngày YYYY-MM-DD
+  // Hàm kiểm tra chuỗi ngày đúng dạng YYYY-MM-DD và là ngày có thật
   const ngayHopLe = (giaTri) => {
     if (typeof giaTri !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(giaTri)) {
       return false;
@@ -308,7 +342,7 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     );
   };
 
-  // 5. Kiểm tra ngày sinh và ngày vào làm
+  // Kiểm tra ngày sinh và ngày vào làm hợp lệ
   if (!ngayHopLe(inputNgay_Sinh)) {
     return res.status(400).json({
       message: "Ngày sinh không hợp lệ",
@@ -321,7 +355,7 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     });
   }
 
-  // Lấy ngày hiện tại theo múi giờ Việt Nam
+  // Ngày hôm nay theo giờ Việt Nam, để so sánh
   const homNay = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Ho_Chi_Minh",
     year: "numeric",
@@ -329,19 +363,21 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     day: "2-digit",
   }).format(new Date());
 
+  // Ngày sinh không được ở tương lai
   if (inputNgay_Sinh > homNay) {
     return res.status(400).json({
       message: "Ngày sinh không được lớn hơn ngày hiện tại",
     });
   }
 
+  // Ngày vào làm không được trước ngày sinh
   if (inputNgay_VaoLam < inputNgay_Sinh) {
     return res.status(400).json({
       message: "Ngày vào làm không được trước ngày sinh",
     });
   }
 
-  // 6. Kiểm tra số điện thoại: VARCHAR(13)
+  // Kiểm tra số điện thoại: 9 đến 12 số, có thể bắt đầu bằng +
   if (
     typeof inputSDT_NhanVien !== "string" ||
     !/^\+?[0-9]{9,12}$/.test(inputSDT_NhanVien.trim()) ||
@@ -352,7 +388,7 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     });
   }
 
-  // 7. Kiểm tra email: VARCHAR(100)
+  // Kiểm tra email đúng dạng, tối đa 100 ký tự
   if (
     typeof inputEmail_NhanVien !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail_NhanVien.trim()) ||
@@ -363,7 +399,7 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
     });
   }
 
-  // 8. Kiểm tra địa chỉ: VARCHAR(255)
+  // Kiểm tra địa chỉ: bắt buộc, tối đa 255 ký tự
   if (
     typeof inputDia_Chi !== "string" ||
     !inputDia_Chi.trim() ||
@@ -375,21 +411,27 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
   }
 
   try {
-    // 9. Kiểm tra nhân viên tồn tại
+    // Kiểm tra nhân viên có tồn tại không
     const [nhanVien] = await db.query(
       `SELECT ID_NhanVien
        FROM NhanVien
        WHERE ID_NhanVien = ?`,
       [inputid],
     );
-
     if (nhanVien.length === 0) {
       return res.status(404).json({
         message: "Không tìm thấy nhân viên",
       });
     }
 
-    // 10. Cập nhật thông tin cá nhân
+    // Kiểm tra nhân viên có thuộc phạm vi của người đăng nhập không
+    if (!(await trongPhamVi(req, inputid))) {
+      return res.status(404).json({
+        message: "Không tìm thấy nhân viên",
+      });
+    }
+
+    // Cập nhật thông tin cá nhân
     await db.query(
       `UPDATE NhanVien
        SET Ho_Ten = ?,
@@ -671,7 +713,13 @@ router.patch("/trang-thai/:id", phanQuyen("EMP_STATUS"), async (req, res) => {
         message: "Không tìm thấy nhân viên",
       });
     }
+    if (!(await trongPhamVi(req, inputid))) {
+      await connection.rollback();
 
+      return res.status(404).json({
+        message: "Không tìm thấy nhân viên",
+      });
+    }
     // 3. Nếu trạng thái không thay đổi
     if (nhanVien[0].Trang_Thai === inputTrang_Thai) {
       await connection.commit();
