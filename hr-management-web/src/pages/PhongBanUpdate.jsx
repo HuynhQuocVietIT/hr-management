@@ -21,19 +21,25 @@ const PhongBanUpdate = () => {
     loadDanhMucCongTy();
   }, []);
   const { id } = useParams();
+  const navigate = useNavigate();
   const [chiTiet, setChiTiet] = useState(null);
   const xemThongTinPhongBan = async (id) => {
     await goiApi("/PhongBan/" + id)
-      .then((res) => res.json())
-      .then((res) => {
-        setChiTiet(res);
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        // Server trả lỗi (404 phòng ban ngoài phạm vi, 400 ID sai...)
+        // thì quay về danh sách phòng ban, không hiện form trống
+        if (!ok) {
+          navigate("/DanhMucPhongBan");
+          return;
+        }
+        setChiTiet(data);
       });
   };
   useEffect(() => {
     xemThongTinPhongBan(id);
   }, [id]);
   // Danh sách phòng ban cho ô chọn Phòng ban cha
-  const navigate = useNavigate();
   const [phongBan, setPhongBan] = useState([]);
   const loadDanhMucPhongBan = async () => {
     await goiApi("/PhongBan/")

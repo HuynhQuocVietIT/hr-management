@@ -2,13 +2,38 @@ const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
 const { randomBytes } = require("node:crypto");
+const phanQuyen = require("../middleware/phanQuyen");
+
+// Công ty này có nằm trong phạm vi của người đang đăng nhập không
+// Dùng lại req.dsCongTy do phanQuyen đã tra sẵn, không hỏi DB thêm
+async function trongPhamVi(req, idCongTy) {
+  // ALL: công ty nào cũng được
+  if (req.phamVi.includes("ALL")) return true;
+
+  // COMPANY nhưng không tìm ra công ty nào của họ: không được làm gì
+  if (req.dsCongTy.length === 0) return false;
+
+  // Công ty phải nằm trong danh sách công ty của họ
+  return req.dsCongTy.includes(idCongTy);
+}
 
 //GET api Lấy danh sách phòng ban
-router.get("/", async (req, res) => {
+router.get("/", phanQuyen("DEPT_VIEW"), async (req, res) => {
   try {
-    const [rows] = await db.query(
-      `SELECT * FROM PhongBan`
-    );
+    let dieuKien = "";
+    const thamSo = [];
+
+    // Không phải ALL: chỉ được thấy phòng ban thuộc công ty của mình
+    if (!req.phamVi.includes("ALL")) {
+      // Không tìm ra công ty nào thì không có gì để xem
+      if (req.dsCongTy.length === 0) {
+        return res.status(200).json([]);
+      }
+      dieuKien = "WHERE ID_CongTy IN (?)";
+      thamSo.push(req.dsCongTy);
+    }
+
+    const [rows] = await db.query(`SELECT * FROM PhongBan ${dieuKien}`, thamSo);
 
     return res.status(200).json(rows);
 
@@ -21,7 +46,7 @@ router.get("/", async (req, res) => {
   }
 });
 //GET api Lấy danh sách phòng ban theo id 
-router.get("/:id", async (req, res) => {
+router.get("/:id", phanQuyen("DEPT_VIEW"), async (req, res) => {
   try {
     const inputid = Number(req.params.id);
 
@@ -46,6 +71,13 @@ router.get("/:id", async (req, res) => {
       });
     }
 
+    // Phòng ban thuộc công ty ngoài phạm vi: trả 404 như không tồn tại
+    if (!(await trongPhamVi(req, rows[0].ID_CongTy))) {
+      return res.status(404).json({
+        message: "Không tìm thấy phòng ban",
+      });
+    }
+
     return res.status(200).json(rows[0]);
 
   } catch (err) {
@@ -58,7 +90,7 @@ router.get("/:id", async (req, res) => {
 });
 // POST api thêm phòng ban
 
-router.post("/", async (req, res) => {
+router.post("/", phanQuyen("DEPT_CREATE"), async (req, res) => {
   const {
     inputTen_PhongBan,
     inputID_CongTy,
@@ -160,6 +192,13 @@ router.post("/", async (req, res) => {
   // Kiểm tra xong mới đổi "" thành null (đổi trước sẽ bị coi là giá trị lạ)
   if (inputEmail_PhongBan === "") inputEmail_PhongBan = null;
   if (inputNgay_ThanhLap === "") inputNgay_ThanhLap = null;
+
+  // Công ty đích phải nằm trong phạm vi của người gọi
+  if (!(await trongPhamVi(req, inputID_CongTy))) {
+    return res.status(404).json({
+      message: "Không tìm thấy công ty",
+    });
+  }
 
   let connection;
 
@@ -298,7 +337,7 @@ router.post("/", async (req, res) => {
 
 // PUT api update phòng ban theo id 
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", phanQuyen("DEPT_UPDATE"), async (req, res) => {
   const inputid = Number(req.params.id);
 
   const {
@@ -401,7 +440,7 @@ router.put("/:id", async (req, res) => {
        FOR UPDATE`,
       [inputid]
     );
-
+    
     if (phongBan.length === 0) {
       await connection.rollback();
 
@@ -409,6 +448,15 @@ router.put("/:id", async (req, res) => {
         message: "Không tìm thấy phòng ban"
       });
     }
+     // Phòng ban thuộc công ty ngoài phạm vi: trả 404 như không tồn tại
+    if (!(await trongPhamVi(req, phongBan[0].ID_CongTy))) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Không tìm thấy phòng ban",
+      });
+    }
+
 
     let idChaMoi = phongBan[0].ID_PhongBanCha;
 
@@ -538,9 +586,9 @@ router.put("/:id", async (req, res) => {
 });
 
 // PATCH api Chuyển trạng thái phòng ban
-router.patch("/:id/trang-thai", async (req, res) => {
+router.patch("/:id/trang-thai", phanQuyen("DEPT_STATUS"), async (req, res) => {
   const inputid = Number(req.params.id);
-  const { inputTrang_Thai } = req.body;
+  const { inputTrang_Thai } = req.body ?? {};
 
   // 1. Kiểm tra ID phòng ban
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
@@ -572,6 +620,15 @@ router.patch("/:id/trang-thai", async (req, res) => {
     );
 
     if (phongBan.length === 0) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Không tìm thấy phòng ban",
+      });
+    }
+
+    // Phòng ban thuộc công ty ngoài phạm vi: trả 404 như không tồn tại
+    if (!(await trongPhamVi(req, phongBan[0].ID_CongTy))) {
       await connection.rollback();
 
       return res.status(404).json({

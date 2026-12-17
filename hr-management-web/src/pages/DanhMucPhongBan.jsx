@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { coQuyen } from "../quyen";
 import goiApi from "../api";
 export default function DanhMucPhongBan() {
   const navigate = useNavigate();
+  const { quyen } = useOutletContext();
   const [phongBan, setPhongBan] = useState([]);
   const [congTy, setCongTy] = useState([]);
 
@@ -49,14 +51,16 @@ export default function DanhMucPhongBan() {
             Danh sách phòng ban
           </h5>
           <div className="d-flex gap-2">
-            <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
-              onClick={() => {
-                navigate("/PhongBanCreate");
-              }}
-            >
-              <i className="bi bi-plus-lg me-1"></i>
-              Thêm mới
-            </button>
+            {coQuyen(quyen, "DEPT_CREATE") && (
+              <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
+                onClick={() => {
+                  navigate("/PhongBanCreate");
+                }}
+              >
+                <i className="bi bi-plus-lg me-1"></i>
+                Thêm mới
+              </button>
+            )}
           </div>
         </div>
         <div className="card-body table-responsive">
@@ -122,27 +126,39 @@ export default function DanhMucPhongBan() {
                   </td>
                   <td>
                     <div style={{ display: "flex", gap: "8px" }}>
-                      <select
-                        className="form-select form-select-sm w-auto rounded-pill"
-                        name="trangThai"
-                        value={itemphongban.Trang_Thai}
-                        onChange={(e) => {
-                          const trangThaiMoi = Number(e.target.value);
-                          setTrangThaiMoi(trangThaiMoi);
-                          doiTrangThai(itemphongban.ID_PhongBan, trangThaiMoi);
-                        }}
-                      >
-                        <option value="1">Hoạt động</option>
-                        <option value="0">Ngừng hoạt động</option>
-                      </select>
+                      {coQuyen(quyen, "DEPT_STATUS") && (
+                        <select
+                          className="form-select form-select-sm w-auto rounded-pill"
+                          name="trangThai"
+                          value={itemphongban.Trang_Thai}
+                          onChange={(e) => {
+                            const trangThaiMoi = Number(e.target.value);
+                            setTrangThaiMoi(trangThaiMoi);
+                            doiTrangThai(itemphongban.ID_PhongBan, trangThaiMoi);
+                          }}
+                        >
+                          <option value="1">Hoạt động</option>
+                          <option value="0">Ngừng hoạt động</option>
+                        </select>
+                      )}
                       <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
                         onClick={() => {
-                          navigate("/PhongBanUpdate/" + itemphongban.ID_PhongBan);
+                          navigate("/ChiTietPhongBan/" + itemphongban.ID_PhongBan);
                         }}
                       >
                         <i className="bi bi-eye me-1"></i>
                         Xem
                       </button>
+                      {coQuyen(quyen, "DEPT_UPDATE") && (
+                        <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
+                          onClick={() => {
+                            navigate("/PhongBanUpdate/" + itemphongban.ID_PhongBan);
+                          }}
+                        >
+                          <i className="bi bi-pencil-square me-1"></i>
+                          Cập nhật
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

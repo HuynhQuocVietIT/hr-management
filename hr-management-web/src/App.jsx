@@ -19,6 +19,7 @@ import NhanVienChucVu from "./pages/NhanVienChucVu";
 import Login from "./pages/Login";
 import CanQuyen from "./components/CanQuyen";
 import ChiTietCongTy from "./pages/ChiTietCongTy";
+import ChiTietPhongBan from "./pages/ChiTietPhongBan";
 function App() {
   return (
     // App.jsx
@@ -48,8 +49,23 @@ function App() {
         <Route path="/ChiTietCongTy/:id" element={<ChiTietCongTy />} />
 
         <Route path="/DanhMucPhongBan" element={<DanhMucPhongBan />} />
-        <Route path="/PhongBanCreate" element={<PhongBanCreate />} />
-        <Route path="/PhongBanUpdate/:id" element={<PhongBanUpdate />} />
+        <Route
+          path="/PhongBanCreate"
+          element={
+            <CanQuyen ma="DEPT_CREATE" veTrang="/DanhMucPhongBan">
+              <PhongBanCreate />
+            </CanQuyen>
+          }
+        />
+        <Route
+          path="/PhongBanUpdate/:id"
+          element={
+            <CanQuyen ma="DEPT_UPDATE" veTrang="/DanhMucPhongBan">
+              <PhongBanUpdate />
+            </CanQuyen>
+          }
+        />
+        <Route path="/ChiTietPhongBan/:id" element={<ChiTietPhongBan />} />
 
         <Route path="/DanhMucChucVu" element={<DanhMucChucVu />} />
         <Route path="/ChucVuCreate" element={<ChucVuCreate />} />
