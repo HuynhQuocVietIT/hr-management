@@ -15,6 +15,17 @@ async function trongPhamVi(req, idCongTy) {
   // Công ty phải nằm trong danh sách công ty của họ
   return req.dsCongTy.includes(idCongTy);
 }
+// Chức vụ này có XEM được không: thỏa MỘT trong ba đường (công ty, phòng ban, chính mình)
+// Chỉ dùng cho GET; các API ghi vẫn dùng trongPhamVi
+function xemDuocChucVu(req, chucVu) {
+  if (req.phamVi.includes("ALL")) return true;
+
+  return (
+    req.dsCongTy.includes(chucVu.ID_CongTy) ||
+    req.dsPhongBan.includes(chucVu.ID_PhongBan) ||
+    req.dsChucVuXem.includes(chucVu.ID_ChucVu)
+  );
+}
 // API 01: Lấy danh sách chức vụ
 router.get("/",phanQuyen("POS_VIEW"), async (req, res) => {
   try {
@@ -22,14 +33,31 @@ router.get("/",phanQuyen("POS_VIEW"), async (req, res) => {
     let dieuKien = "";
     const thamSo = [];
 
-    // Không phải ALL: chỉ được thấy chức vụ thuộc công ty của mình
+    // Không phải ALL: chỉ thấy chức vụ thỏa MỘT trong các điều kiện của mình
     if (!req.phamVi.includes("ALL")) {
-      // Không tìm ra công ty nào thì không có gì để xem
-      if (req.dsCongTy.length === 0) {
+      const cacDieuKien = [];
+
+      // COMPANY: chức vụ thuộc công ty của mình
+      if (req.dsCongTy.length > 0) {
+        cacDieuKien.push("PB.ID_CongTy IN (?)");
+        thamSo.push(req.dsCongTy);
+      }
+      // DEPT: chức vụ thuộc phòng ban trong cây của mình
+      if (req.dsPhongBan.length > 0) {
+        cacDieuKien.push("PB.ID_PhongBan IN (?)");
+        thamSo.push(req.dsPhongBan);
+      }
+      // OWN: chức vụ chính mình đang giữ
+      if (req.dsChucVuXem.length > 0) {
+        cacDieuKien.push("CV.ID_ChucVu IN (?)");
+        thamSo.push(req.dsChucVuXem);
+      }
+
+      // Không có điều kiện nào thì không có gì để xem
+      if (cacDieuKien.length === 0) {
         return res.status(200).json([]);
       }
-      dieuKien = "WHERE PB.ID_CongTy IN (?)";
-      thamSo.push(req.dsCongTy);
+      dieuKien = "WHERE " + cacDieuKien.join(" OR ");
     }
 
     const [rows] = await db.query(
@@ -94,7 +122,7 @@ router.get("/:id",phanQuyen("POS_VIEW"), async (req, res) => {
     }
 
      // Chức vụ nằm ngoài công ty của người này: coi như không tồn tại
-    if (!(await trongPhamVi(req, rows[0].ID_CongTy))) {
+    if (!xemDuocChucVu(req, rows[0])) {
       return res.status(404).json({
         message: "Không tìm thấy chức vụ",
       });
@@ -172,12 +200,14 @@ router.put("/:id",phanQuyen("POS_UPDATE"),async (req, res) => {
     });
   }
     // 4c. Công ty gửi lên nằm ngoài phạm vi của người này: coi như không tồn tại
-  if (!(await trongPhamVi(req, inputID_CongTy))) {
+  // Người DEPT không có công ty trong phạm vi: bỏ qua chốt sớm này,
+  // đã có 5a (chức vụ đang sửa) và 6b2 (phòng ban đích) kiểm theo phòng ban
+  if (!(await trongPhamVi(req, inputID_CongTy)) && req.dsPhongBan.length === 0) {
     return res.status(404).json({
       message: "Không tìm thấy công ty"
     });
   }
-  
+
   let connection;
 
   try {
@@ -202,8 +232,12 @@ router.put("/:id",phanQuyen("POS_UPDATE"),async (req, res) => {
         message: "Không tìm thấy chức vụ"
       });
     }
-  // 5a. Chức vụ đang sửa nằm ngoài công ty của người này: coi như không tồn tại
-    if (!(await trongPhamVi(req, chucVu[0].ID_CongTy))) {
+  // 5a. Chức vụ đang sửa phải thỏa MỘT trong hai: công ty của nó trong phạm vi,
+    // hoặc phòng ban của nó nằm trong cây phòng ban của người DEPT. Không thỏa: coi như không tồn tại
+    const chucVuTheoCongTy = await trongPhamVi(req, chucVu[0].ID_CongTy);
+    const chucVuTheoPhongBan = req.dsPhongBan.includes(chucVu[0].ID_PhongBan);
+
+    if (!chucVuTheoCongTy && !chucVuTheoPhongBan) {
       await connection.rollback();
 
       return res.status(404).json({
@@ -248,6 +282,19 @@ router.put("/:id",phanQuyen("POS_UPDATE"),async (req, res) => {
 
       return res.status(422).json({
         message: "Phòng ban không thuộc công ty đã chọn. Vui lòng chọn lại."
+      });
+    }
+
+    // 6b2. Phòng ban đích (đọc từ DB) cũng phải thỏa MỘT trong hai: công ty trong phạm vi,
+    // hoặc phòng ban nằm trong cây của người DEPT (không kéo chức vụ sang nhánh người khác)
+    const dichTheoCongTy = await trongPhamVi(req, phongBan[0].ID_CongTy);
+    const dichTheoPhongBan = req.dsPhongBan.includes(inputID_PhongBan);
+
+    if (!dichTheoCongTy && !dichTheoPhongBan) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Không tìm thấy phòng ban"
       });
     }
 
@@ -442,12 +489,18 @@ router.post("/",phanQuyen("POS_CREATE"), async (req, res) => {
       });
     }
 
-    // 5c. Công ty của phòng ban (đọc từ DB) nằm ngoài phạm vi: coi như không tồn tại
-    if (!(await trongPhamVi(req, phongBan[0].ID_CongTy))) {
+    // 5c. Phải thỏa MỘT trong hai: công ty của phòng ban (đọc từ DB) nằm trong phạm vi,
+    // hoặc phòng ban đó nằm trong cây phòng ban của người DEPT. Không thỏa: coi như không tồn tại
+    const theoCongTy = await trongPhamVi(req, phongBan[0].ID_CongTy);
+    const theoPhongBan = req.dsPhongBan.includes(phongBan[0].ID_PhongBan);
+
+    if (!theoCongTy && !theoPhongBan) {
       await connection.rollback();
 
       return res.status(404).json({
-        message: "Không tìm thấy công ty"
+        message: req.dsPhongBan.length > 0
+          ? "Không tìm thấy phòng ban"
+          : "Không tìm thấy công ty"
       });
     }
 
@@ -563,8 +616,13 @@ router.patch("/trang-thai/:id",phanQuyen("POS_STATUS"), async (req, res) => {
         message: "Chức vụ không tồn tại"
       });
     }
-     // 2b. Chức vụ nằm ngoài công ty của người này: coi như không tồn tại
-    if (!(await trongPhamVi(req, chucVu[0].ID_CongTy))) {
+     // 2b. Phải thỏa MỘT trong hai: công ty của chức vụ trong phạm vi,
+    // hoặc phòng ban của chức vụ (đọc từ DB) nằm trong cây của người DEPT.
+    // Không thỏa: coi như không tồn tại
+    const theoCongTy = await trongPhamVi(req, chucVu[0].ID_CongTy);
+    const theoPhongBan = req.dsPhongBan.includes(chucVu[0].ID_PhongBan);
+
+    if (!theoCongTy && !theoPhongBan) {
       await connection.rollback();
 
       return res.status(404).json({
