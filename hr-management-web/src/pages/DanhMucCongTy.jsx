@@ -160,19 +160,22 @@ export default function DanhMucCongTy() {
                   </td>
                   <td>
                     <div style={{ display: "flex", gap: "8px" }}>
-                      <select
-                        className="form-select form-select-sm w-auto rounded-pill"
-                        name="trangThai"
-                        value={itemcongty.Trang_Thai}
-                        onChange={(e) => {
-                          const trangThaiMoi = Number(e.target.value);
-                          setTrangThaiMoi(trangThaiMoi);
-                          doiTrangThai(itemcongty.ID_CongTy, trangThaiMoi);
-                        }}
-                      >
-                        <option value="1">Hoạt động</option>
-                        <option value="0">Ngừng hoạt động</option>
-                      </select>
+                      {/* Chỉ cấp tập đoàn (ALL) được ngừng hoặc mở lại công ty */}
+                      {coQuyen(quyen, "COM_STATUS", "ALL") && (
+                        <select
+                          className="form-select form-select-sm w-auto rounded-pill"
+                          name="trangThai"
+                          value={itemcongty.Trang_Thai}
+                          onChange={(e) => {
+                            const trangThaiMoi = Number(e.target.value);
+                            setTrangThaiMoi(trangThaiMoi);
+                            doiTrangThai(itemcongty.ID_CongTy, trangThaiMoi);
+                          }}
+                        >
+                          <option value="1">Hoạt động</option>
+                          <option value="0">Ngừng hoạt động</option>
+                        </select>
+                      )}
 
                       <button
                         className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
