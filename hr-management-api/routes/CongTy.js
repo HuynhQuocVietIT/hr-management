@@ -17,6 +17,13 @@ async function trongPhamVi(req, idCongTy) {
   // Công ty đang xem phải nằm trong danh sách công ty của họ
   return req.dsCongTy.includes(idCongTy);
 }
+
+// Công ty này có XEM được không: công ty COMPANY quản lý, hoặc công ty của phòng ban mình (DEPT)
+// Chỉ dùng cho API xem. API ghi vẫn dùng trongPhamVi ở trên
+function xemDuocCongTy(req, idCongTy) {
+  if (req.phamVi.includes("ALL")) return true;
+  return [...req.dsCongTy, ...req.dsCongTyXem].includes(idCongTy);
+}
 //GET api lấy danh sách công ty.
 router.get("/", phanQuyen("COM_VIEW"), async (req, res) => {
   try {
@@ -25,12 +32,13 @@ router.get("/", phanQuyen("COM_VIEW"), async (req, res) => {
 
     // Không phải ALL: chỉ được thấy công ty của mình
     if (!req.phamVi.includes("ALL")) {
+      const dsXem = [...req.dsCongTy, ...req.dsCongTyXem];
       // Không tìm ra công ty nào thì không có gì để xem
-      if (req.dsCongTy.length === 0) {
+      if (dsXem.length === 0) {
         return res.json([]);
       }
       dieuKien = "WHERE ID_CongTy IN (?)";
-      thamSo.push(req.dsCongTy);
+      thamSo.push(dsXem);
     }
 
     const [rows] = await db.query(`SELECT * FROM CongTy ${dieuKien}`, thamSo);
@@ -51,7 +59,7 @@ router.get("/:id", phanQuyen("COM_VIEW"), async (req, res) => {
       return res.status(400).json({ message: "ID công ty không hợp lệ" });
     }
 
-    if (!(await trongPhamVi(req, inputid))) {
+    if (!xemDuocCongTy(req, inputid)) {
       return res.status(404).json({ message: "Không có công ty trong data" });
     }
 
