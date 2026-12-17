@@ -299,7 +299,7 @@ router.put("/:id", phanQuyen("COM_UPDATE"), async (req, res) => {
 
   // let vì bên dưới sẽ đổi "" thành null (sau khi đã kiểm tra xong)
   let { inputNgay_ThanhLap } = req.body ?? {};
- 
+
   // 1. Kiểm tra ID công ty
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
     return res.status(400).json({
@@ -428,7 +428,6 @@ router.put("/:id", phanQuyen("COM_UPDATE"), async (req, res) => {
        FOR UPDATE`,
       [inputid],
     );
-    
 
     if (congTy.length === 0) {
       await connection.rollback();
@@ -580,7 +579,11 @@ router.patch("/trang-thai/:id", phanQuyen("COM_STATUS"), async (req, res) => {
   if (![0, 1].includes(inputTrang_Thai)) {
     return res.status(400).json({ message: "Trạng thái không hợp lệ" });
   }
-
+  if (!req.phamVi.includes("ALL")) {
+    return res.status(403).json({
+      message: "Chỉ cấp tập đoàn được đổi trạng thái công ty",
+    });
+  }
   let connection;
 
   try {
