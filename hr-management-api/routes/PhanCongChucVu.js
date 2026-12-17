@@ -1,13 +1,69 @@
 const express = require("express");
 const db = require("../config/db");
 const { randomBytes } = require("node:crypto");
+const phanQuyen = require("../middleware/phanQuyen");
+
+// Công ty này có nằm trong phạm vi của người đang đăng nhập không
+async function trongPhamVi(req, idCongTy) {
+  if (req.phamVi.includes("ALL")) return true;
+  if (req.dsCongTy.length === 0) return false;
+  return req.dsCongTy.includes(idCongTy);
+}
+
+// Nhân viên này có nằm trong phạm vi của người đang đăng nhập không
+// (có chức vụ ở công ty mình, hoặc chưa có chức vụ nào)
+async function nhanVienTrongPhamVi(req, idNhanVien) {
+  if (req.phamVi.includes("ALL")) return true;
+  if (req.dsCongTy.length === 0) return false;
+
+  const [rows] = await db.query(
+    `SELECT 1 FROM NhanVien
+     WHERE ID_NhanVien = ?
+       AND (
+         ID_NhanVien IN (
+           SELECT nvcv.ID_NhanVien
+           FROM NhanVien_ChucVu nvcv
+           JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+           JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
+           WHERE pb.ID_CongTy IN (?)
+         )
+         OR ID_NhanVien NOT IN (SELECT ID_NhanVien FROM NhanVien_ChucVu)
+       )`,
+    [idNhanVien, req.dsCongTy],
+  );
+  return rows.length > 0;
+}
 // tạo router.
 const router = express.Router();
 // viết các api backend
 //GET api lấy danh sách nhân viên
 
-router.get("/", async (req, res) => {
+router.get("/", phanQuyen("ASN_CREATE"), async (req, res) => {
   try {
+    let dieuKien = "";
+    const thamSo = [];
+
+    // Không phải ALL: chỉ thấy nhân viên thuộc công ty mình hoặc chưa có chức vụ nào
+    if (!req.phamVi.includes("ALL")) {
+      if (req.dsCongTy.length === 0) {
+        return res.status(200).json({
+          message: "Lấy danh sách nhân viên phục vụ bổ nhiệm thành công",
+          DanhSachNhanVien: [],
+        });
+      }
+      dieuKien = `AND (
+        NV.ID_NhanVien IN (
+          SELECT nvcv.ID_NhanVien
+          FROM NhanVien_ChucVu nvcv
+          JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+          JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
+          WHERE pb.ID_CongTy IN (?)
+        )
+        OR NV.ID_NhanVien NOT IN (SELECT ID_NhanVien FROM NhanVien_ChucVu)
+      )`;
+      thamSo.push(req.dsCongTy);
+    }
+
     // 1. Lấy danh sách nhân viên đang làm việc
     // và tính tình trạng bổ nhiệm của từng người
     const [danhSachNhanVien] = await db.query(
@@ -57,7 +113,9 @@ router.get("/", async (req, res) => {
 
        FROM NhanVien NV
        WHERE NV.Trang_Thai = 1
+       ${dieuKien}
        ORDER BY NV.ID_NhanVien DESC`,
+      thamSo,
     );
 
     // 2. Trả kết quả
@@ -76,7 +134,7 @@ router.get("/", async (req, res) => {
 
 //GET api lấy danh sách chức vụ của nhân viên id.
 
-router.get("/chuc-vu-nhan-vien/:id", async (req, res) => {
+router.get("/chuc-vu-nhan-vien/:id", phanQuyen("ASN_VIEW"), async (req, res) => {
   const inputid = Number(req.params.id);
 
   // 1. Kiểm tra ID nhân viên
@@ -96,6 +154,13 @@ router.get("/chuc-vu-nhan-vien/:id", async (req, res) => {
     );
 
     if (nhanVien.length === 0) {
+      return res.status(404).json({
+        message: "Nhân viên không tồn tại",
+      });
+    }
+
+    // Nhân viên nằm ngoài phạm vi của người này: coi như không tồn tại
+    if (!(await nhanVienTrongPhamVi(req, inputid))) {
       return res.status(404).json({
         message: "Nhân viên không tồn tại",
       });
@@ -171,7 +236,7 @@ router.get("/chuc-vu-nhan-vien/:id", async (req, res) => {
   }
 });
 // POST api thêm chức vụ cho nhân viên
-router.post("/nhan-vien/:id", async (req, res) => {
+router.post("/nhan-vien/:id", phanQuyen("ASN_CREATE"), async (req, res) => {
   const inputID_NhanVien = Number(req.params.id);
 
   const {
@@ -299,6 +364,15 @@ router.post("/nhan-vien/:id", async (req, res) => {
       });
     }
 
+    // 2a. Nhân viên nằm ngoài phạm vi của người này: coi như không tồn tại
+    if (!(await nhanVienTrongPhamVi(req, inputID_NhanVien))) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Nhân viên không tồn tại",
+      });
+    }
+
     const nv = nhanVien[0];
 
     if (nv.Trang_Thai !== 1) {
@@ -413,6 +487,15 @@ router.post("/nhan-vien/:id", async (req, res) => {
 
       return res.status(422).json({
         message: "Phòng ban không thuộc công ty đã chọn. Vui lòng chọn lại.",
+      });
+    }
+
+    // 5c. Công ty đích (đọc từ DB) nằm ngoài phạm vi: coi như không tồn tại
+    if (!(await trongPhamVi(req, pb.ID_CongTy))) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Công ty không tồn tại",
       });
     }
 

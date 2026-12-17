@@ -1,12 +1,20 @@
 const express = require("express");
 const db = require("../config/db");
+const phanQuyen = require("../middleware/phanQuyen");
+
+// Công ty này có nằm trong phạm vi của người đang đăng nhập không
+async function trongPhamVi(req, idCongTy) {
+  if (req.phamVi.includes("ALL")) return true;
+  if (req.dsCongTy.length === 0) return false;
+  return req.dsCongTy.includes(idCongTy);
+}
 
 const router = express.Router();
 
 // PATCH kết thúc chức vụ của nhân viên: ghi Ngay_KetThuc = hôm nay.
 // Trang_Thai vẫn là 1 (0 chỉ dành cho phân công bị hủy).
 // :id là ID_NhanVien_ChucVu (ID của phân công)
-router.patch("/ket-thuc/:id", async (req, res) => {
+router.patch("/ket-thuc/:id", phanQuyen("ASN_END"), async (req, res) => {
   const inputid = Number(req.params.id);
   const {
     inputID_NhanVien,
@@ -68,7 +76,11 @@ router.patch("/ket-thuc/:id", async (req, res) => {
           Ngay_BatDau,
           Ngay_KetThuc,
           Ngay_BatDau < CURDATE() AS Da_BatDau,
-          Ngay_KetThuc <= CURDATE() AS Da_KetThuc
+          Ngay_KetThuc <= CURDATE() AS Da_KetThuc,
+          (SELECT PB.ID_CongTy
+           FROM ChucVu CV
+           JOIN PhongBan PB ON PB.ID_PhongBan = CV.ID_PhongBan
+           WHERE CV.ID_ChucVu = NhanVien_ChucVu.ID_ChucVu) AS ID_CongTy
        FROM NhanVien_ChucVu
        WHERE ID_NhanVien_ChucVu = ?
          AND ID_NhanVien = ?
@@ -95,6 +107,15 @@ router.patch("/ket-thuc/:id", async (req, res) => {
     }
 
     const phanCong = danhSach[0];
+
+    // Phân công thuộc công ty ngoài phạm vi: coi như không tồn tại
+    if (!(await trongPhamVi(req, phanCong.ID_CongTy))) {
+      await connection.rollback();
+      return res.status(404).json({
+        message:
+          "Không tìm thấy phân công đang hiệu lực khớp thông tin gửi lên",
+      });
+    }
 
     // ===== 3. CHỈ KẾT THÚC KHI NGÀY BẮT ĐẦU BÉ HƠN HÔM NAY =====
     if (phanCong.Da_BatDau !== 1) {
@@ -161,7 +182,7 @@ router.patch("/ket-thuc/:id", async (req, res) => {
 
 // PATCH cập nhật riêng ngày kết thúc
 // :id là ID_NhanVien_ChucVu. Body: { "inputNgay_KetThuc": "YYYY-MM-DD" }
-router.patch("/ngay-ket-thuc/:id", async (req, res) => {
+router.patch("/ngay-ket-thuc/:id", phanQuyen("ASN_END"), async (req, res) => {
   const inputid = Number(req.params.id);
   const { inputNgay_KetThuc } = req.body ?? {};
 
@@ -211,7 +232,11 @@ router.patch("/ngay-ket-thuc/:id", async (req, res) => {
           La_Chinh,
           Trang_Thai,
           DATE_FORMAT(Ngay_BatDau, '%Y-%m-%d') AS Ngay_BatDau,
-          Ngay_KetThuc
+          Ngay_KetThuc,
+          (SELECT PB.ID_CongTy
+           FROM ChucVu CV
+           JOIN PhongBan PB ON PB.ID_PhongBan = CV.ID_PhongBan
+           WHERE CV.ID_ChucVu = NhanVien_ChucVu.ID_ChucVu) AS ID_CongTy
        FROM NhanVien_ChucVu
        WHERE ID_NhanVien_ChucVu = ?
        FOR UPDATE`,
@@ -229,6 +254,11 @@ router.patch("/ngay-ket-thuc/:id", async (req, res) => {
     }
 
     const phanCong = danhSach[0];
+
+    // Phân công thuộc công ty ngoài phạm vi: coi như không tồn tại
+    if (!(await trongPhamVi(req, phanCong.ID_CongTy))) {
+      return await tuChoi(404, "Không tìm thấy phân công");
+    }
 
     if (phanCong.Trang_Thai !== 1) {
       return await tuChoi(409, "Phân công đã bị hủy");
