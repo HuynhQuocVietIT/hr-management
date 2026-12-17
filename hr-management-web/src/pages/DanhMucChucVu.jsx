@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { coQuyen } from "../quyen";
 import goiApi from "../api";
 const DanhMucChucVu = () => {
   const navigate = useNavigate();
+  const { quyen } = useOutletContext();
   const [chucVu, setChucVu] = useState([]);
 
   const loadDanhMucChucVu = async () => {
     await goiApi("/ChucVu/")
       .then((res) => res.json())
       .then((res) => {
-        setChucVu(res);
+        // API từ chối (403...) trả về object, không phải mảng: coi như danh sách rỗng
+        setChucVu(Array.isArray(res) ? res : []);
       });
   };
   useEffect(() => {
@@ -39,14 +42,16 @@ const DanhMucChucVu = () => {
             Danh sách chức vụ
           </h5>
           <div className="d-flex gap-2">
-             <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
-              onClick={() => {
-                navigate("/ChucVuCreate");
-              }}
-            >
-              <i className="bi bi-plus-lg me-1"></i>
-              Thêm mới
-            </button>
+            {coQuyen(quyen, "POS_CREATE") && (
+              <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
+                onClick={() => {
+                  navigate("/ChucVuCreate");
+                }}
+              >
+                <i className="bi bi-plus-lg me-1"></i>
+                Thêm mới
+              </button>
+            )}
           </div>
         </div>
         <div className="card-body table-responsive">
@@ -95,29 +100,40 @@ const DanhMucChucVu = () => {
                 </span>
                   </td>
                   <td>
-                     <div style={{ display: "flex", gap: "8px" }}>
-                      <select
-                        className="form-select form-select-sm w-auto rounded-pill"
-                        name="trangThai"
-                        value={itemchucvu.Trang_Thai}
-                        onChange={(e) => {
-                          const trangThaiMoi = Number(e.target.value);
-                          setTrangThaiMoi(trangThaiMoi);
-                          doiTrangThai(itemchucvu.ID_ChucVu, trangThaiMoi);
-                        }}
-                      >
-                        <option value="1">Hoạt động</option>
-                        <option value="0">Ngừng hoạt động</option>
-                      </select>
-
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      {coQuyen(quyen, "POS_STATUS") && (
+                        <select
+                          className="form-select form-select-sm w-auto rounded-pill"
+                          name="trangThai"
+                          value={itemchucvu.Trang_Thai}
+                          onChange={(e) => {
+                            const trangThaiMoi = Number(e.target.value);
+                            setTrangThaiMoi(trangThaiMoi);
+                            doiTrangThai(itemchucvu.ID_ChucVu, trangThaiMoi);
+                          }}
+                        >
+                          <option value="1">Hoạt động</option>
+                          <option value="0">Ngừng hoạt động</option>
+                        </select>
+                      )}
                       <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
                         onClick={() => {
-                          navigate("/ChucVuUpdate/" + itemchucvu.ID_ChucVu);
+                          navigate("/ChiTietChucVu/" + itemchucvu.ID_ChucVu);
                         }}
                       >
                         <i className="bi bi-eye me-1"></i>
                         Xem
                       </button>
+                      {coQuyen(quyen, "POS_UPDATE") && (
+                        <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
+                          onClick={() => {
+                            navigate("/ChucVuUpdate/" + itemchucvu.ID_ChucVu);
+                          }}
+                        >
+                          <i className="bi bi-pencil-square me-1"></i>
+                          Cập nhật
+                        </button>
+                      )}
                     </div>
                   </td>
 

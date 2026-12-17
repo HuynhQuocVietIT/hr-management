@@ -15,11 +15,17 @@ const ChucVuUpdate = () => {
   const [idCongTy, setIdCongTy] = useState("");
   const xemThongTinChucVu = async (id) => {
     await goiApi("/ChucVu/" + id)
-      .then((res) => res.json())
-      .then((res) => {
-        setChiTiet(res);
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        // Server trả lỗi (404 chức vụ ngoài phạm vi, 400 ID sai...)
+        // thì quay về danh sách chức vụ, không hiện form trống
+        if (!ok) {
+          navigate("/DanhMucChucVu");
+          return;
+        }
+        setChiTiet(data);
         // Mở trang thì chọn sẵn công ty hiện tại của chức vụ
-        setIdCongTy(String(res.ID_CongTy));
+        setIdCongTy(String(data.ID_CongTy));
       });
   };
   useEffect(() => {
@@ -32,7 +38,8 @@ const ChucVuUpdate = () => {
     await goiApi("/PhongBan/")
       .then((res) => res.json())
       .then((res) => {
-        setPhongBan(res);
+        // API từ chối trả về object, không phải mảng: coi như danh sách rỗng
+        setPhongBan(Array.isArray(res) ? res : []);
       });
   };
   useEffect(() => {
@@ -46,7 +53,8 @@ const ChucVuUpdate = () => {
     await goiApi("/CongTy/")
       .then((res) => res.json())
       .then((res) => {
-        setCongTy(res);
+        // API từ chối trả về object, không phải mảng: coi như danh sách rỗng
+        setCongTy(Array.isArray(res) ? res : []);
       });
   };
   useEffect(() => {
