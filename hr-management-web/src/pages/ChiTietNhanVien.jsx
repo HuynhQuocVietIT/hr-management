@@ -3,13 +3,13 @@ import { useEffect } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
-import { coQuyen } from "../quyen";
+import { coQuyen, duocSuaNhanVien } from "../quyen";
 const ChiTietNhanVien = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   // Các nút chỉ hiện với người có quyền tương ứng
   // Chỉ để ẩn/hiện giao diện, backend mới là nơi chặn thật
-  const { quyen } = useOutletContext();
+  const { quyen, nguoiDung } = useOutletContext();
   const [chiTiet, setChiTiet] = useState(null);
   const [loi, setLoi] = useState("");
   const xemThongTinNhanVien = async (id) => {
@@ -133,7 +133,8 @@ const ChiTietNhanVien = () => {
       <div className="card border-0 shadow-sm mb-3">
         <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <b>Hồ sơ nhân viên</b>
-          {coQuyen(quyen, "EMP_UPDATE") && (
+          {/* Quyền rộng: nút hiện như cũ. Người chỉ có OWN: chỉ hiện ở hồ sơ của chính mình */}
+          {duocSuaNhanVien(quyen, nguoiDung, Number(id)) && (
             <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
               type="button"
               onClick={() => navigate("/NhanVienUpdate/" + id)}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import goiApi from "../api";
 import { useEffect } from "react";
+import { coQuyen } from "../quyen";
 // Khung chung của mọi trang: sidebar bên trái, thanh trên, nội dung ở giữa
 export default function LayoutComp() {
   // Ẩn / hiện sidebar bằng nút ☰
@@ -46,24 +47,47 @@ export default function LayoutComp() {
               Trang chủ
             </NavLink>
 
-            <div className="px-3 py-2 fw-bold">Cơ cấu tổ chức</div>
-            <NavLink to="/DanhMucCongTy" className="nav-link ps-4">
-              Công ty
-            </NavLink>
-            <NavLink to="/DanhMucPhongBan" className="nav-link ps-4">
-              Phòng ban
-            </NavLink>
-            <NavLink to="/DanhMucChucVu" className="nav-link ps-4">
-              Chức vụ
-            </NavLink>
+            {/* Mục menu chỉ hiện khi có quyền xem tương ứng (ẩn menu chỉ là giao diện,
+                backend mới là nơi chặn thật). Nhóm không còn mục nào thì ẩn luôn tiêu đề */}
+            {(coQuyen(quyen, "COM_VIEW") ||
+              coQuyen(quyen, "DEPT_VIEW") ||
+              coQuyen(quyen, "POS_VIEW")) && (
+              <div className="px-3 py-2 fw-bold">Cơ cấu tổ chức</div>
+            )}
+            {coQuyen(quyen, "COM_VIEW") && (
+              <NavLink to="/DanhMucCongTy" className="nav-link ps-4">
+                Công ty
+              </NavLink>
+            )}
+            {coQuyen(quyen, "DEPT_VIEW") && (
+              <NavLink to="/DanhMucPhongBan" className="nav-link ps-4">
+                Phòng ban
+              </NavLink>
+            )}
+            {coQuyen(quyen, "POS_VIEW") && (
+              <NavLink to="/DanhMucChucVu" className="nav-link ps-4">
+                Chức vụ
+              </NavLink>
+            )}
 
-            <div className="px-3 py-2 fw-bold">Quản lý nhân sự</div>
-            <NavLink to="/DanhMucNhanVien" className="nav-link ps-4">
-              Danh sách nhân viên
-            </NavLink>
-            <NavLink to="/BoNhiemChucVu" className="nav-link ps-4">
-              Bổ nhiệm chức vụ
-            </NavLink>
+            {(coQuyen(quyen, "EMP_VIEW") || coQuyen(quyen, "ASN_CREATE")) && (
+              <div className="px-3 py-2 fw-bold">Quản lý nhân sự</div>
+            )}
+            {coQuyen(quyen, "EMP_VIEW") && (
+              <NavLink to="/DanhMucNhanVien" className="nav-link ps-4">
+                {/* Người chỉ có phạm vi OWN chỉ thấy hồ sơ của chính mình */}
+                {coQuyen(quyen, "EMP_VIEW", "ALL") ||
+                coQuyen(quyen, "EMP_VIEW", "COMPANY") ||
+                coQuyen(quyen, "EMP_VIEW", "DEPT")
+                  ? "Danh sách nhân viên"
+                  : "Hồ sơ của tôi"}
+              </NavLink>
+            )}
+            {coQuyen(quyen, "ASN_CREATE") && (
+              <NavLink to="/BoNhiemChucVu" className="nav-link ps-4">
+                Bổ nhiệm chức vụ
+              </NavLink>
+            )}
           </div>
         </div>
       )}
@@ -106,7 +130,7 @@ export default function LayoutComp() {
 
         {/* ===== NỘI DUNG: Outlet là chỗ hiện trang theo đường dẫn ===== */}
         <div className="p-3">
-          <Outlet context={{quyen}} />
+          <Outlet context={{ quyen, nguoiDung }} />
         </div>
       </div>
     </div>

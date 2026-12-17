@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
+import { chiPhamViHep } from "../quyen";
 const PhongBanUpdate = () => {
   // inputTen_PhongBan,
   // inputID_PhongBanCha
@@ -22,6 +23,10 @@ const PhongBanUpdate = () => {
   }, []);
   const { id } = useParams();
   const navigate = useNavigate();
+  // Người chỉ có phạm vi DEPT không được đưa phòng ban lên làm gốc, và chỉ chọn cha trong nhánh
+  // của mình (chỉ là giao diện, backend mới chặn thật)
+  const { quyen } = useOutletContext();
+  const chiTrongNhanh = chiPhamViHep(quyen, "DEPT_UPDATE");
   const [chiTiet, setChiTiet] = useState(null);
   const xemThongTinPhongBan = async (id) => {
     await goiApi("/PhongBan/" + id)
@@ -154,7 +159,20 @@ const PhongBanUpdate = () => {
               name="id_PhongBanCha"
               defaultValue={chiTiet.ID_PhongBanCha ?? ""}
             >
-              <option value="">-- Không có phòng ban cha --</option>
+              {/* Người DEPT: chỉ cho chọn "không có cha" khi phòng ban này vốn là gốc */}
+              {(!chiTrongNhanh || chiTiet.ID_PhongBanCha === null) && (
+                <option value="">-- Không có phòng ban cha --</option>
+              )}
+              {/* Cha hiện tại nằm ngoài nhánh của người DEPT (không có trong danh sách):
+                  giữ nguyên giá trị đó để lưu không vô tình đổi cha */}
+              {chiTiet.ID_PhongBanCha !== null &&
+                !phongBan.some(
+                  (pb) => pb.ID_PhongBan === chiTiet.ID_PhongBanCha,
+                ) && (
+                  <option value={chiTiet.ID_PhongBanCha}>
+                    (Phòng ban cha hiện tại)
+                  </option>
+                )}
               {phongBan.map((itemphongban, index) => (
                 <option key={index} value={itemphongban.ID_PhongBan}>
                   {itemphongban.Ten_PhongBan}

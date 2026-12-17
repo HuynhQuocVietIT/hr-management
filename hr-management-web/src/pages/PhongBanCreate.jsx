@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import goiApi from "../api";
+import { chiPhamViHep } from "../quyen";
 // inputTen_PhongBan,
 //     inputID_CongTy,
 //     inputID_PhongBanCha,
@@ -10,6 +11,10 @@ import goiApi from "../api";
 //     inputTrang_Thai
 const PhongBanCreate = () => {
   const navigate = useNavigate();
+  // Người chỉ có phạm vi DEPT chỉ được tạo phòng ban con trong nhánh của mình,
+  // nên bắt buộc chọn phòng ban cha (chỉ là giao diện, backend mới chặn thật)
+  const { quyen } = useOutletContext();
+  const phaiCoCha = chiPhamViHep(quyen, "DEPT_CREATE");
      const [congTy, setCongTy] = useState([]);
       const loadDanhMucCongTy = async () => {
         await goiApi("/CongTy/")
@@ -110,7 +115,10 @@ const PhongBanCreate = () => {
             </select>
           </div>
           <div className="col-md-6">
-            <label className="form-label fw-semibold">Phòng ban cha</label>
+            <label className="form-label fw-semibold">
+              Phòng ban cha
+              {phaiCoCha && <span className="text-danger"> *</span>}
+            </label>
             {/* key={idCongTy}: đổi công ty thì ô này được tạo lại,
                 phòng ban cha của công ty cũ bị xóa.
                 disabled: chưa chọn công ty thì khóa ô. */}
@@ -119,8 +127,13 @@ const PhongBanCreate = () => {
               className="form-select"
               name="id_PhongBanCha"
               disabled={idCongTy === ""}
+              required={phaiCoCha}
             >
-              <option value="">-- Không có phòng ban cha --</option>
+              <option value="">
+                {phaiCoCha
+                  ? "-- Chọn phòng ban cha --"
+                  : "-- Không có phòng ban cha --"}
+              </option>
               {/* Chỉ render phòng ban đã lọc */}
               {phongBanTheoCongTy.map((itemphongban) => (
                 <option

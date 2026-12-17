@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
+import { coPhamViRong, duocSuaNhanVien } from "../quyen";
 const NhanVienUpdate = () => {
   // inputHo_Ten,
   // inputGioi_Tinh,
@@ -13,6 +14,15 @@ const NhanVienUpdate = () => {
   // inputNgay_VaoLam
   const { id } = useParams();
   const navigate = useNavigate();
+  const { quyen, nguoiDung } = useOutletContext();
+  // Người chỉ có phạm vi OWN: chỉ được sửa hồ sơ của chính mình, và không đổi ngày vào làm
+  // (chỉ là giao diện, backend mới là nơi chặn thật)
+  const chiSuaHoSoMinh = !coPhamViRong(quyen, "EMP_UPDATE");
+  useEffect(() => {
+    if (!duocSuaNhanVien(quyen, nguoiDung, Number(id))) {
+      navigate("/DanhMucNhanVien");
+    }
+  }, [quyen, nguoiDung, id, navigate]);
   const [chiTiet, setChiTiet] = useState(null);
   const [loi, setLoi] = useState("");
   const xemThongTinNhanVien = async (id) => {
@@ -192,6 +202,8 @@ const NhanVienUpdate = () => {
               name="ngay_VaoLam"
               defaultValue={doiNgay(chiTiet.Ngay_VaoLam)}
               required
+              // readOnly (không dùng disabled): ô disabled không được gửi đi trong form
+              readOnly={chiSuaHoSoMinh}
             />
           </div>
           <div className="col-md-6">
