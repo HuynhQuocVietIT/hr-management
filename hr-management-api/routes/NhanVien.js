@@ -7,6 +7,8 @@ const crypto = require("node:crypto");
 // Nhân viên này có nằm trong phạm vi của người đang đăng nhập không?
 async function trongPhamVi(req, idNhanVien) {
   if (req.phamVi.includes("ALL")) return true;
+  // Dùng cho API GHI: chỉ ALL và COMPANY. DEPT và OWN không ghi qua hàm này
+  // (OWN chỉ được sửa hồ sơ của chính mình, xử lý riêng trong PUT)
   if (req.dsCongTy.length === 0) return false;
 
   const [rows] = await db.query(
@@ -27,6 +29,50 @@ async function trongPhamVi(req, idNhanVien) {
   return rows.length > 0;
 }
 
+// Điều kiện XEM nhân viên theo phạm vi (chỉ dùng cho GET; API ghi vẫn dùng trongPhamVi)
+// Thỏa MỘT trong các đường: công ty, phòng ban, chính mình. Trả null nếu không có đường nào
+function dieuKienXemNhanVien(req) {
+  const cacDieuKien = [];
+  const thamSo = [];
+
+  // COMPANY: nhân viên thuộc công ty của mình, hoặc chưa có chức vụ nào
+  if (req.dsCongTy.length > 0) {
+    cacDieuKien.push(`(
+      ID_NhanVien IN (
+        SELECT nvcv.ID_NhanVien
+        FROM NhanVien_ChucVu nvcv
+        JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+        JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
+        WHERE pb.ID_CongTy IN (?)
+      )
+      OR ID_NhanVien NOT IN (SELECT ID_NhanVien FROM NhanVien_ChucVu)
+    )`);
+    thamSo.push(req.dsCongTy);
+  }
+
+  // DEPT: nhân viên có chức vụ thuộc phòng ban trong cây của mình
+  // (người chưa có chức vụ nào thì người DEPT không thấy)
+  if (req.dsPhongBan.length > 0) {
+    cacDieuKien.push(`ID_NhanVien IN (
+      SELECT nvcv.ID_NhanVien
+      FROM NhanVien_ChucVu nvcv
+      JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+      WHERE cv.ID_PhongBan IN (?)
+    )`);
+    thamSo.push(req.dsPhongBan);
+  }
+
+  // OWN: chính hồ sơ của mình (ID lấy từ tài khoản trong DB, không lấy từ frontend)
+  if (req.idNhanVien) {
+    cacDieuKien.push("ID_NhanVien = ?");
+    thamSo.push(req.idNhanVien);
+  }
+
+  if (cacDieuKien.length === 0) return null;
+
+  return { sql: "(" + cacDieuKien.join(" OR ") + ")", thamSo };
+}
+
 // -------- API GET / : LẤY DANH SÁCH NHÂN VIÊN --------
 router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
   try {
@@ -35,25 +81,17 @@ router.get("/", phanQuyen("EMP_VIEW"), async (req, res) => {
     const thamSo = [];
 
     if (!req.phamVi.includes("ALL")) {
-      // Phạm vi công ty nhưng chưa có công ty nào còn hiệu lực: trả danh sách trống
-      if (req.dsCongTy.length === 0) {
+      const xem = dieuKienXemNhanVien(req);
+
+      // Không có đường nào để xem: trả danh sách trống
+      if (!xem) {
         return res.status(200).json({
           message: "Lấy danh sách nhân viên thành công",
           data: [],
         });
       }
-      // Chỉ lấy nhân viên thuộc công ty của mình, hoặc nhân viên chưa có chức vụ nào
-      dieuKien = `WHERE (
-        ID_NhanVien IN (
-          SELECT nvcv.ID_NhanVien
-          FROM NhanVien_ChucVu nvcv
-          JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
-          JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
-          WHERE pb.ID_CongTy IN (?)
-        )
-        OR ID_NhanVien NOT IN (SELECT ID_NhanVien FROM NhanVien_ChucVu)
-      )`;
-      thamSo.push(req.dsCongTy);
+      dieuKien = "WHERE " + xem.sql;
+      thamSo.push(...xem.thamSo);
     }
     // Lấy danh sách nhân viên (đã lọc theo phạm vi)
     const [nhanVien] = await db.query(
@@ -172,10 +210,23 @@ router.get("/:id", phanQuyen("EMP_VIEW"), async (req, res) => {
 
     // Kiểm tra nhân viên có thuộc phạm vi của người đăng nhập không
     // Ngoài phạm vi thì báo không tìm thấy, để không lộ người đó có tồn tại
-    if (!(await trongPhamVi(req, inputid))) {
-      return res.status(404).json({
-        message: "Không tìm thấy nhân viên",
-      });
+    if (!req.phamVi.includes("ALL")) {
+      const xem = dieuKienXemNhanVien(req);
+      let thay = false;
+
+      if (xem) {
+        const [rows] = await db.query(
+          `SELECT 1 FROM NhanVien WHERE ID_NhanVien = ? AND ${xem.sql}`,
+          [inputid, ...xem.thamSo],
+        );
+        thay = rows.length > 0;
+      }
+
+      if (!thay) {
+        return res.status(404).json({
+          message: "Không tìm thấy nhân viên",
+        });
+      }
     }
 
     // Lấy hồ sơ nhân viên
@@ -424,10 +475,41 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
       });
     }
 
-    // Kiểm tra nhân viên có thuộc phạm vi của người đăng nhập không
-    if (!(await trongPhamVi(req, inputid))) {
+    // Được sửa khi thỏa MỘT trong hai: nhân viên thuộc phạm vi (ALL, COMPANY),
+    // hoặc đó chính là hồ sơ của mình (OWN; req.idNhanVien lấy từ tài khoản trong DB)
+    const theoPhamVi = await trongPhamVi(req, inputid);
+    const laChinhMinh = req.idNhanVien === inputid;
+
+    if (!theoPhamVi && !laChinhMinh) {
       return res.status(404).json({
         message: "Không tìm thấy nhân viên",
+      });
+    }
+
+    // Chỉ sửa hồ sơ của chính mình (không có quyền theo phạm vi): không được đổi ngày vào làm
+    if (!theoPhamVi) {
+      await db.query(
+        `UPDATE NhanVien
+         SET Ho_Ten = ?,
+             Gioi_Tinh = ?,
+             Ngay_Sinh = ?,
+             SDT_NhanVien = ?,
+             Email_NhanVien = ?,
+             Dia_Chi = ?
+         WHERE ID_NhanVien = ?`,
+        [
+          inputHo_Ten.trim(),
+          inputGioi_Tinh,
+          inputNgay_Sinh,
+          inputSDT_NhanVien.trim(),
+          inputEmail_NhanVien.trim(),
+          inputDia_Chi.trim(),
+          inputid,
+        ],
+      );
+
+      return res.status(200).json({
+        message: "Cập nhật thông tin nhân viên thành công",
       });
     }
 
@@ -474,6 +556,13 @@ router.put("/:id", phanQuyen("EMP_UPDATE"), async (req, res) => {
 });
 // -------- API POST / : THÊM NHÂN VIÊN --------
 router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
+  // Chỉ ALL và COMPANY được tạo nhân viên. DEPT và OWN chỉ xem (và OWN sửa hồ sơ mình)
+  if (!req.phamVi.includes("ALL") && req.dsCongTy.length === 0) {
+    return res.status(403).json({
+      message: "Bạn không có quyền thực hiện",
+    });
+  }
+
   const {
     inputHo_Ten,
     inputGioi_Tinh,

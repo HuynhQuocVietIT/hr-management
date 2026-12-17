@@ -33,6 +33,33 @@ async function nhanVienTrongPhamVi(req, idNhanVien) {
   );
   return rows.length > 0;
 }
+// Nhân viên này có XEM được chức vụ không (chỉ dùng cho GET; API ghi vẫn dùng nhanVienTrongPhamVi)
+// Thỏa MỘT trong ba đường: ALL/COMPANY, chính mình (OWN), hoặc có chức vụ thuộc phòng ban của mình (DEPT)
+async function xemDuocNhanVien(req, idNhanVien) {
+  if (req.phamVi.includes("ALL")) return true;
+
+  // OWN: chính hồ sơ của mình (req.idNhanVien lấy từ tài khoản trong DB)
+  if (req.idNhanVien === idNhanVien) return true;
+
+  // COMPANY: luật cũ (trả false nếu không có công ty nào)
+  if (await nhanVienTrongPhamVi(req, idNhanVien)) return true;
+
+  // DEPT: nhân viên có chức vụ thuộc phòng ban trong cây của mình
+  if (req.dsPhongBan.length > 0) {
+    const [rows] = await db.query(
+      `SELECT 1
+       FROM NhanVien_ChucVu nvcv
+       JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+       WHERE nvcv.ID_NhanVien = ?
+         AND cv.ID_PhongBan IN (?)
+       LIMIT 1`,
+      [idNhanVien, req.dsPhongBan],
+    );
+    if (rows.length > 0) return true;
+  }
+
+  return false;
+}
 // tạo router.
 const router = express.Router();
 // viết các api backend
@@ -159,8 +186,8 @@ router.get("/chuc-vu-nhan-vien/:id", phanQuyen("ASN_VIEW"), async (req, res) => 
       });
     }
 
-    // Nhân viên nằm ngoài phạm vi của người này: coi như không tồn tại
-    if (!(await nhanVienTrongPhamVi(req, inputid))) {
+    // Nhân viên nằm ngoài phạm vi xem của người này: coi như không tồn tại
+    if (!(await xemDuocNhanVien(req, inputid))) {
       return res.status(404).json({
         message: "Nhân viên không tồn tại",
       });
