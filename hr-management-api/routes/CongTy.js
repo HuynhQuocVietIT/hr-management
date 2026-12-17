@@ -299,7 +299,7 @@ router.put("/:id", phanQuyen("COM_UPDATE"), async (req, res) => {
 
   // let vì bên dưới sẽ đổi "" thành null (sau khi đã kiểm tra xong)
   let { inputNgay_ThanhLap } = req.body ?? {};
-
+ 
   // 1. Kiểm tra ID công ty
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
     return res.status(400).json({
@@ -307,6 +307,11 @@ router.put("/:id", phanQuyen("COM_UPDATE"), async (req, res) => {
     });
   }
 
+  if (!(await trongPhamVi(req, inputid))) {
+    return res.status(404).json({
+      message: "Không tìm thấy công ty",
+    });
+  }
   // 2. Kiểm tra tên công ty
   if (
     typeof inputTen_CongTy !== "string" ||
@@ -423,6 +428,7 @@ router.put("/:id", phanQuyen("COM_UPDATE"), async (req, res) => {
        FOR UPDATE`,
       [inputid],
     );
+    
 
     if (congTy.length === 0) {
       await connection.rollback();
@@ -440,7 +446,13 @@ router.put("/:id", phanQuyen("COM_UPDATE"), async (req, res) => {
         message: "Công ty đã ngừng hoạt động, không được cập nhật",
       });
     }
+    if (!req.phamVi.includes("ALL") && idCha !== congTy[0].ID_CongTyCha) {
+      await connection.rollback();
 
+      return res.status(403).json({
+        message: "Chỉ cấp tập đoàn được đổi công ty cha",
+      });
+    }
     // 10. Xác định công ty cha mới
     let idChaMoi = congTy[0].ID_CongTyCha;
 

@@ -177,12 +177,23 @@ export default function DanhMucCongTy() {
                       <button
                         className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
                         onClick={() => {
-                          navigate("/CongTyUpdate/" + itemcongty.ID_CongTy);
+                          navigate("/ChiTietCongTy/" + itemcongty.ID_CongTy);
                         }}
                       >
                         <i className="bi bi-eye me-1"></i>
                         Xem
                       </button>
+                      {coQuyen(quyen, "COM_UPDATE") && (
+                        <button
+                          className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
+                          onClick={() => {
+                            navigate("/CongTyUpdate/" + itemcongty.ID_CongTy);
+                          }}
+                        >
+                          <i className="bi bi-pencil-square me-1"></i>
+                          Cập nhật
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

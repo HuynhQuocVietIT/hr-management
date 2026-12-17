@@ -18,6 +18,7 @@ import NhanVienChiTiet from "./pages/ChiTietNhanViet";
 import NhanVienChucVu from "./pages/NhanVienChucVu";
 import Login from "./pages/Login";
 import CanQuyen from "./components/CanQuyen";
+import ChiTietCongTy from "./pages/ChiTietCongTy";
 function App() {
   return (
     // App.jsx
@@ -35,7 +36,16 @@ function App() {
             </CanQuyen>
           }
         />
-        <Route path="/CongTyUpdate/:id" element={<CongTyUpdate />} />
+        <Route
+          path="/CongTyUpdate/:id"
+          element={
+            <CanQuyen ma="COM_UPDATE" veTrang="/DanhMucCongTy">
+              <CongTyUpdate />
+            </CanQuyen>
+          }
+        />
+
+        <Route path="/ChiTietCongTy/:id" element={<ChiTietCongTy />} />
 
         <Route path="/DanhMucPhongBan" element={<DanhMucPhongBan />} />
         <Route path="/PhongBanCreate" element={<PhongBanCreate />} />
