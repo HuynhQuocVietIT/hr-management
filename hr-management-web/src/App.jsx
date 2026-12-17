@@ -14,7 +14,7 @@ import NhanVienCreate from "./pages/NhanVienCreate";
 import DanhMucNhanVien from "./pages/DanhMucNhanVien";
 import NhanVienUpdate from "./pages/NhanVienUpdate";
 import BoNhiemChucVu from "./pages/BoNhiemChucVu";
-import NhanVienChiTiet from "./pages/ChiTietNhanViet";
+import ChiTietNhanVien from "./pages/ChiTietNhanVien";
 import NhanVienChucVu from "./pages/NhanVienChucVu";
 import Login from "./pages/Login";
 import CanQuyen from "./components/CanQuyen";
@@ -88,11 +88,32 @@ function App() {
         <Route path="/ChiTietChucVu/:id" element={<ChiTietChucVu />} />
 
         <Route path="/DanhMucNhanVien" element={<DanhMucNhanVien />} />
-        <Route path="/NhanVienCreate" element={<NhanVienCreate />} />
-        <Route path="/NhanVienUpdate/:id" element={<NhanVienUpdate />} />
-        <Route path="/BoNhiemChucVu/:id?" element={<BoNhiemChucVu />} />
+        <Route
+          path="/NhanVienCreate"
+          element={
+            <CanQuyen ma="EMP_CREATE" veTrang="/DanhMucNhanVien">
+              <NhanVienCreate />
+            </CanQuyen>
+          }
+        />
+        <Route
+          path="/NhanVienUpdate/:id"
+          element={
+            <CanQuyen ma="EMP_UPDATE" veTrang="/DanhMucNhanVien">
+              <NhanVienUpdate />
+            </CanQuyen>
+          }
+        />
+        <Route
+          path="/BoNhiemChucVu/:id?"
+          element={
+            <CanQuyen ma="ASN_CREATE" veTrang="/DanhMucNhanVien">
+              <BoNhiemChucVu />
+            </CanQuyen>
+          }
+        />
 
-        <Route path="/NhanVienChiTiet/:id" element={<NhanVienChiTiet />} />
+        <Route path="/ChiTietNhanVien/:id" element={<ChiTietNhanVien />} />
         <Route path="/NhanVienChucVu" element={<NhanVienChucVu />} />
       </Route>
       <Route path="/Login" element={<Login />} />

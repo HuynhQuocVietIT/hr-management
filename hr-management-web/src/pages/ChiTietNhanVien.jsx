@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
-const NhanVienChiTiet = () => {
+import { coQuyen } from "../quyen";
+const ChiTietNhanVien = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  // Các nút chỉ hiện với người có quyền tương ứng
+  // Chỉ để ẩn/hiện giao diện, backend mới là nơi chặn thật
+  const { quyen } = useOutletContext();
   const [chiTiet, setChiTiet] = useState(null);
   const [loi, setLoi] = useState("");
   const xemThongTinNhanVien = async (id) => {
@@ -129,13 +133,15 @@ const NhanVienChiTiet = () => {
       <div className="card border-0 shadow-sm mb-3">
         <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <b>Hồ sơ nhân viên</b>
-          <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
-            type="button"
-            onClick={() => navigate("/NhanVienUpdate/" + id)}
-          >
-            <i className="bi bi-pencil-square me-1"></i>
-            Cập nhật
-          </button>
+          {coQuyen(quyen, "EMP_UPDATE") && (
+            <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
+              type="button"
+              onClick={() => navigate("/NhanVienUpdate/" + id)}
+            >
+              <i className="bi bi-pencil-square me-1"></i>
+              Cập nhật
+            </button>
+          )}
         </div>
         <div className="card-body">
           <div className="row g-3">
@@ -220,14 +226,16 @@ const NhanVienChiTiet = () => {
         <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <b>Đơn vị công tác</b>
           {/* Nhân viên đã nghỉ việc thì không bổ nhiệm được */}
-          <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
-            type="button"
-            disabled={chiTiet.Trang_Thai !== 1}
-            onClick={() => navigate("/BoNhiemChucVu/" + id)}
-          >
-            <i className="bi bi-person-plus me-1"></i>
-            Bổ nhiệm chức vụ
-          </button>
+          {coQuyen(quyen, "ASN_CREATE") && (
+            <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
+              type="button"
+              disabled={chiTiet.Trang_Thai !== 1}
+              onClick={() => navigate("/BoNhiemChucVu/" + id)}
+            >
+              <i className="bi bi-person-plus me-1"></i>
+              Bổ nhiệm chức vụ
+            </button>
+          )}
         </div>
         <div className="card-body">
           <div className="row g-3">
@@ -293,7 +301,8 @@ const NhanVienChiTiet = () => {
                       ? doiNgay(itemchucvu.Ngay_KetThuc)
                       : "Vô thời hạn"}
                     {/* Chỉ sửa được khi ngày kết thúc còn trống */}
-                    {!itemchucvu.Ngay_KetThuc &&
+                    {coQuyen(quyen, "ASN_END") &&
+                      !itemchucvu.Ngay_KetThuc &&
                       idSuaNgay !== itemchucvu.ID_NhanVien_ChucVu && (
                         <button
                           type="button"
@@ -339,7 +348,7 @@ const NhanVienChiTiet = () => {
                   </td>
                   <td>
                     {/* Chỉ chức vụ đang đảm nhiệm mới có nút */}
-                    {itemchucvu.Tinh_Trang === 1 ? (
+                    {itemchucvu.Tinh_Trang === 1 && coQuyen(quyen, "ASN_END") ? (
                       <button className="btn btn-sm rounded-pill text-nowrap btn-outline-danger px-3"
                         type="button"
                         onClick={() => ketThucChucVu(itemchucvu)}
@@ -365,4 +374,4 @@ const NhanVienChiTiet = () => {
     </div>
   );
 };
-export default NhanVienChiTiet;
+export default ChiTietNhanVien;

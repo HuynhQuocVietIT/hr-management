@@ -13,7 +13,7 @@ const BoNhiemChucVu = () => {
   const navigate = useNavigate();
   // Có id khi bấm từ trang chi tiết nhân viên, không có thì tự chọn
   const { id } = useParams();
-  const trangQuayLai = id ? "/NhanVienChiTiet/" + id : "/DanhMucNhanVien";
+  const trangQuayLai = id ? "/ChiTietNhanVien/" + id : "/DanhMucNhanVien";
 
   // Nhân viên đang làm việc (chỉ những người này mới bổ nhiệm được)
   const [nhanVien, setNhanVien] = useState([]);
@@ -21,7 +21,8 @@ const BoNhiemChucVu = () => {
     await goiApi("/PhanCongChucVu/")
       .then((res) => res.json())
       .then((res) => {
-        setNhanVien(res.DanhSachNhanVien);
+        // API từ chối (403...) không có danh sách: coi như rỗng
+        setNhanVien(Array.isArray(res.DanhSachNhanVien) ? res.DanhSachNhanVien : []);
       });
   };
   useEffect(() => {
@@ -33,7 +34,7 @@ const BoNhiemChucVu = () => {
     await goiApi("/CongTy/")
       .then((res) => res.json())
       .then((res) => {
-        setCongTy(res);
+        setCongTy(Array.isArray(res) ? res : []);
       });
   };
   useEffect(() => {
@@ -45,7 +46,7 @@ const BoNhiemChucVu = () => {
     await goiApi("/PhongBan/")
       .then((res) => res.json())
       .then((res) => {
-        setPhongBan(res);
+        setPhongBan(Array.isArray(res) ? res : []);
       });
   };
   useEffect(() => {
@@ -57,7 +58,7 @@ const BoNhiemChucVu = () => {
     await goiApi("/ChucVu/")
       .then((res) => res.json())
       .then((res) => {
-        setChucVu(res);
+        setChucVu(Array.isArray(res) ? res : []);
       });
   };
   useEffect(() => {

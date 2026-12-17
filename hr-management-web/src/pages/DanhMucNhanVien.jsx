@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { coQuyen } from "../quyen";
 import goiApi from "../api";
 const DanhMucNhanVien = () => {
   const navigate = useNavigate();
+  const { quyen } = useOutletContext();
   const [nhanVien, setNhanVien] = useState([]);
 
   const loadDanhMucNhanVien = async () => {
@@ -11,7 +13,8 @@ const DanhMucNhanVien = () => {
       .then((res) => res.json())
       .then((res) => {
         // API trả { message, data } nên danh sách nằm trong res.data
-        setNhanVien(res.data);
+        // API từ chối (403...) không có res.data: coi như danh sách rỗng
+        setNhanVien(Array.isArray(res.data) ? res.data : []);
       });
   };
   useEffect(() => {
@@ -50,22 +53,26 @@ const DanhMucNhanVien = () => {
             Danh sách nhân viên
           </h5>
           <div className="d-flex gap-2">
-            <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
-              onClick={() => {
-                navigate("/NhanVienCreate");
-              }}
-            >
-              <i className="bi bi-plus-lg me-1"></i>
-              Thêm mới
-            </button>
-            <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
-              onClick={() => {
-                navigate("/BoNhiemChucVu");
-              }}
-            >
-              <i className="bi bi-person-plus me-1"></i>
-              Bổ nhiệm chức vụ
-            </button>
+            {coQuyen(quyen, "EMP_CREATE") && (
+              <button className="btn btn-sm rounded-pill text-nowrap btn-primary px-3"
+                onClick={() => {
+                  navigate("/NhanVienCreate");
+                }}
+              >
+                <i className="bi bi-plus-lg me-1"></i>
+                Thêm mới
+              </button>
+            )}
+            {coQuyen(quyen, "ASN_CREATE") && (
+              <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
+                onClick={() => {
+                  navigate("/BoNhiemChucVu");
+                }}
+              >
+                <i className="bi bi-person-plus me-1"></i>
+                Bổ nhiệm chức vụ
+              </button>
+            )}
           </div>
         </div>
         <div className="card-body table-responsive">
@@ -184,22 +191,24 @@ const DanhMucNhanVien = () => {
                   </td>
                   <td>
                     <div style={{ display: "flex", gap: "8px" }}>
-                      <select
-                        className="form-select form-select-sm w-auto rounded-pill"
-                        name="trangThai"
-                        value={itemnhanvien.Trang_Thai}
-                        onChange={(e) => {
-                          const trangThaiMoi = Number(e.target.value);
-                          setTrangThaiMoi(trangThaiMoi);
-                          doiTrangThai(itemnhanvien.ID_NhanVien, trangThaiMoi);
-                        }}
-                      >
-                        <option value="1">Hoạt động</option>
-                        <option value="0">Ngừng hoạt động</option>
-                      </select>
+                      {coQuyen(quyen, "EMP_STATUS") && (
+                        <select
+                          className="form-select form-select-sm w-auto rounded-pill"
+                          name="trangThai"
+                          value={itemnhanvien.Trang_Thai}
+                          onChange={(e) => {
+                            const trangThaiMoi = Number(e.target.value);
+                            setTrangThaiMoi(trangThaiMoi);
+                            doiTrangThai(itemnhanvien.ID_NhanVien, trangThaiMoi);
+                          }}
+                        >
+                          <option value="1">Hoạt động</option>
+                          <option value="0">Ngừng hoạt động</option>
+                        </select>
+                      )}
                       <button className="btn btn-sm rounded-pill text-nowrap btn-outline-primary px-3"
                         onClick={() => {
-                          navigate("/NhanVienChiTiet/" + itemnhanvien.ID_NhanVien);
+                          navigate("/ChiTietNhanVien/" + itemnhanvien.ID_NhanVien);
                         }}
                       >
                         <i className="bi bi-eye me-1"></i>
