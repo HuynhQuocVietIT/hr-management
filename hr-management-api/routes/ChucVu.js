@@ -2,9 +2,36 @@ const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
 const { randomBytes } = require("node:crypto");
+const phanQuyen = require("../middleware/phanQuyen");
+// Công ty này có nằm trong phạm vi của người đang đăng nhập không
+// Dùng lại req.dsCongTy do phanQuyen đã tra sẵn, không hỏi DB thêm
+async function trongPhamVi(req, idCongTy) {
+  // ALL: công ty nào cũng được
+  if (req.phamVi.includes("ALL")) return true;
+
+  // COMPANY nhưng không tìm ra công ty nào của họ: không được làm gì
+  if (req.dsCongTy.length === 0) return false;
+
+  // Công ty phải nằm trong danh sách công ty của họ
+  return req.dsCongTy.includes(idCongTy);
+}
 // API 01: Lấy danh sách chức vụ
-router.get("/", async (req, res) => {
+router.get("/",phanQuyen("POS_VIEW"), async (req, res) => {
   try {
+
+    let dieuKien = "";
+    const thamSo = [];
+
+    // Không phải ALL: chỉ được thấy chức vụ thuộc công ty của mình
+    if (!req.phamVi.includes("ALL")) {
+      // Không tìm ra công ty nào thì không có gì để xem
+      if (req.dsCongTy.length === 0) {
+        return res.status(200).json([]);
+      }
+      dieuKien = "WHERE PB.ID_CongTy IN (?)";
+      thamSo.push(req.dsCongTy);
+    }
+
     const [rows] = await db.query(
       `SELECT
           CV.*,
@@ -16,7 +43,9 @@ router.get("/", async (req, res) => {
          ON CV.ID_PhongBan = PB.ID_PhongBan
        JOIN CongTy CT
          ON PB.ID_CongTy = CT.ID_CongTy
-       ORDER BY CV.ID_ChucVu DESC`
+       ${dieuKien}
+       ORDER BY CV.ID_ChucVu DESC`,
+      thamSo
     );
 
     return res.status(200).json(rows);
@@ -30,7 +59,7 @@ router.get("/", async (req, res) => {
   }
 });
 // API 02: Lấy chi tiết chức vụ theo ID
-router.get("/:id", async (req, res) => {
+router.get("/:id",phanQuyen("POS_VIEW"), async (req, res) => {
   try {
     const inputid = Number(req.params.id);
 
@@ -64,6 +93,13 @@ router.get("/:id", async (req, res) => {
       });
     }
 
+     // Chức vụ nằm ngoài công ty của người này: coi như không tồn tại
+    if (!(await trongPhamVi(req, rows[0].ID_CongTy))) {
+      return res.status(404).json({
+        message: "Không tìm thấy chức vụ",
+      });
+    }
+
     // 4. Trả về một chức vụ
     return res.status(200).json(rows[0]);
 
@@ -77,7 +113,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // API 03: Cập nhật thông tin chức vụ
-router.put("/:id", async (req, res) => {
+router.put("/:id",phanQuyen("POS_UPDATE"),async (req, res) => {
   const inputid = Number(req.params.id);
 
   const {
@@ -135,7 +171,13 @@ router.put("/:id", async (req, res) => {
       message: "ID phòng ban không hợp lệ"
     });
   }
-
+    // 4c. Công ty gửi lên nằm ngoài phạm vi của người này: coi như không tồn tại
+  if (!(await trongPhamVi(req, inputID_CongTy))) {
+    return res.status(404).json({
+      message: "Không tìm thấy công ty"
+    });
+  }
+  
   let connection;
 
   try {
@@ -143,14 +185,16 @@ router.put("/:id", async (req, res) => {
     await connection.beginTransaction();
 
     // 5. Lấy và khóa chức vụ (chặn bổ nhiệm chen vào khi đang chuyển)
+  
     const [chucVu] = await connection.query(
-      `SELECT ID_ChucVu, ID_PhongBan, Trang_Thai
-       FROM ChucVu
-       WHERE ID_ChucVu = ?
+      `SELECT CV.ID_ChucVu, CV.ID_PhongBan, CV.Trang_Thai, PB.ID_CongTy
+       FROM ChucVu CV
+       JOIN PhongBan PB
+         ON CV.ID_PhongBan = PB.ID_PhongBan
+       WHERE CV.ID_ChucVu = ?
        FOR UPDATE`,
       [inputid]
     );
-
     if (chucVu.length === 0) {
       await connection.rollback();
 
@@ -158,7 +202,15 @@ router.put("/:id", async (req, res) => {
         message: "Không tìm thấy chức vụ"
       });
     }
+  // 5a. Chức vụ đang sửa nằm ngoài công ty của người này: coi như không tồn tại
+    if (!(await trongPhamVi(req, chucVu[0].ID_CongTy))) {
+      await connection.rollback();
 
+      return res.status(404).json({
+        message: "Không tìm thấy chức vụ"
+      });
+    }
+    
     // 5b. Chức vụ ngừng hoạt động thì không được cập nhật
     if (chucVu[0].Trang_Thai !== 1) {
       await connection.rollback();
@@ -296,7 +348,7 @@ router.put("/:id", async (req, res) => {
 
 
 // API POST: Thêm chức vụ
-router.post("/", async (req, res) => {
+router.post("/",phanQuyen("POS_CREATE"), async (req, res) => {
   const {
     inputTen_ChucVu,
     inputMo_Ta,
@@ -390,6 +442,15 @@ router.post("/", async (req, res) => {
       });
     }
 
+    // 5c. Công ty của phòng ban (đọc từ DB) nằm ngoài phạm vi: coi như không tồn tại
+    if (!(await trongPhamVi(req, phongBan[0].ID_CongTy))) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Không tìm thấy công ty"
+      });
+    }
+
     // 6. Sinh mã tạm
     const maTam = "T" + randomBytes(9).toString("hex");
 
@@ -461,9 +522,9 @@ router.post("/", async (req, res) => {
 });
 // API PATCH: Chuyển trạng thái chức vụ
 
-router.patch("/trang-thai/:id", async (req, res) => {
+router.patch("/trang-thai/:id",phanQuyen("POS_STATUS"), async (req, res) => {
   const inputid = Number(req.params.id);
-  const { inputTrang_Thai } = req.body;
+  const { inputTrang_Thai } = req.body ?? {};
 
   // 1. Kiểm tra dữ liệu đầu vào
   if (!Number.isSafeInteger(inputid) || inputid <= 0) {
@@ -486,9 +547,11 @@ router.patch("/trang-thai/:id", async (req, res) => {
 
     // 2. Kiểm tra và khóa chức vụ
     const [chucVu] = await connection.query(
-      `SELECT ID_ChucVu, ID_PhongBan, Trang_Thai
-       FROM ChucVu
-       WHERE ID_ChucVu = ?
+      `SELECT CV.ID_ChucVu, CV.ID_PhongBan, CV.Trang_Thai, PB.ID_CongTy
+       FROM ChucVu CV
+       JOIN PhongBan PB
+         ON CV.ID_PhongBan = PB.ID_PhongBan
+       WHERE CV.ID_ChucVu = ?
        FOR UPDATE`,
       [inputid]
     );
@@ -500,7 +563,15 @@ router.patch("/trang-thai/:id", async (req, res) => {
         message: "Chức vụ không tồn tại"
       });
     }
+     // 2b. Chức vụ nằm ngoài công ty của người này: coi như không tồn tại
+    if (!(await trongPhamVi(req, chucVu[0].ID_CongTy))) {
+      await connection.rollback();
 
+      return res.status(404).json({
+        message: "Chức vụ không tồn tại"
+      });
+    }
+    
     // 3. Kiểm tra trạng thái hiện tại
     if (chucVu[0].Trang_Thai === inputTrang_Thai) {
       await connection.rollback();
