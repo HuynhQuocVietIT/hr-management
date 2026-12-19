@@ -19,6 +19,7 @@ app.use("/ChucVu",xacThuc, require("./routes/ChucVu"));
 app.use("/NhanVien",xacThuc, require("./routes/NhanVien"));
 app.use("/PhanCongChucVu",xacThuc, require("./routes/PhanCongChucVu"));
 app.use("/NhanVienChucVu",xacThuc, require("./routes/NhanVienChucVu"));
+app.use("/TaiKhoan", xacThuc, require("./routes/TaiKhoan"));
 app.use("/Auth", require("./routes/Auth"));
 
 

@@ -3,6 +3,63 @@ const router = express.Router();
 const db = require("../config/db");
 const phanQuyen = require("../middleware/phanQuyen");
 const crypto = require("node:crypto");
+const bcrypt = require("bcrypt");
+
+// Vai trò thấp nhất, gán mặc định cho tài khoản mới. Quyền của vai trò này nằm trong
+// bảng VaiTro_Quyen với phạm vi OWN: chỉ xem và sửa hồ sơ của chính mình
+const VAI_TRO_MAC_DINH = "NHAN_VIEN";
+// Bỏ các ký tự dễ nhầm (0/O, 1/l/I) cho mật khẩu tạm
+const KY_TU_MAT_KHAU = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+function sinhMatKhauTam(doDai = 12) {
+  let ketQua = "";
+  for (let i = 0; i < doDai; i++) {
+    ketQua += KY_TU_MAT_KHAU[crypto.randomInt(KY_TU_MAT_KHAU.length)];
+  }
+  return ketQua;
+}
+
+// Tạo tài khoản cho nhân viên vừa thêm và gán vai trò thấp nhất.
+// Chạy trong CÙNG giao dịch với việc thêm nhân viên: lỗi thì hoàn tác cả hai.
+// Trả { loi } nếu không tạo được, hoặc { tenDangNhap, matKhauTam } nếu thành công.
+async function taoTaiKhoanChoNhanVien(connection, idNhanVien, trangThai, idNguoiCap) {
+  // Tên đăng nhập theo mẫu nv01, nv02... (NV9 -> nv09)
+  const tenDangNhap = "nv" + String(idNhanVien).padStart(2, "0");
+
+  const [trung] = await connection.query(
+    `SELECT 1 FROM TaiKhoan WHERE Ten_DangNhap = ?`,
+    [tenDangNhap],
+  );
+  if (trung.length > 0) {
+    return { loi: "Tên đăng nhập " + tenDangNhap + " đã tồn tại" };
+  }
+
+  const [vaiTro] = await connection.query(
+    `SELECT ID_VaiTro FROM VaiTro WHERE Ma_VaiTro = ? AND Trang_Thai = 1`,
+    [VAI_TRO_MAC_DINH],
+  );
+  if (vaiTro.length === 0) {
+    return { loi: "Chưa cấu hình vai trò " + VAI_TRO_MAC_DINH };
+  }
+
+  // Mật khẩu tạm: băm bcrypt 10 vòng như các tài khoản có sẵn. Doi_MatKhau giữ mặc định 1 như các tài khoản có sẵn (hiện không bắt buộc đổi)
+  const matKhauTam = sinhMatKhauTam();
+  const hash = await bcrypt.hash(matKhauTam, 10);
+
+  const [taiKhoan] = await connection.query(
+    `INSERT INTO TaiKhoan (ID_NhanVien, Ten_DangNhap, MatKhau_hash, Doi_MatKhau, Trang_Thai)
+     VALUES (?, ?, ?, 1, ?)`,
+    [idNhanVien, tenDangNhap, hash, trangThai],
+  );
+
+  await connection.query(
+    `INSERT INTO TaiKhoan_VaiTro (ID_TaiKhoan, ID_VaiTro, ID_NguoiCap)
+     VALUES (?, ?, ?)`,
+    [taiKhoan.insertId, vaiTro[0].ID_VaiTro, idNguoiCap],
+  );
+
+  return { tenDangNhap, matKhauTam };
+}
 
 // Nhân viên này có nằm trong phạm vi của người đang đăng nhập không?
 async function trongPhamVi(req, idNhanVien) {
@@ -727,12 +784,32 @@ router.post("/", phanQuyen("EMP_CREATE"), async (req, res) => {
       [maNhanVien, result.insertId],
     );
 
+    // Tạo tài khoản đăng nhập + gán vai trò thấp nhất (cùng giao dịch)
+    const taiKhoan = await taoTaiKhoanChoNhanVien(
+      connection,
+      result.insertId,
+      inputTrang_Thai,
+      req.session.ID_TaiKhoan,
+    );
+    if (taiKhoan.loi) {
+      await connection.rollback();
+      return res.status(409).json({
+        message: taiKhoan.loi,
+      });
+    }
+
     await connection.commit();
 
+    // Mật khẩu tạm chỉ trả về đúng lần này, không lưu bản gốc và không ghi log
     return res.status(201).json({
       message: "Thêm nhân viên thành công",
       ID_NhanVien: result.insertId,
       Ma_NhanVien: maNhanVien,
+      TaiKhoan: {
+        Ten_DangNhap: taiKhoan.tenDangNhap,
+        MatKhau_Tam: taiKhoan.matKhauTam,
+        Vai_Tro: VAI_TRO_MAC_DINH,
+      },
     });
   } catch (err) {
     if (connection) {

@@ -139,7 +139,7 @@ router.get("/me", async (req, res) => {
       return res.status(401).json({ message: "bạn chưa đăng nhập" });
     }
     const [rows] = await db.query(
-      `SELECT nv.ID_NhanVien, nv.Ma_NhanVien, nv.Ho_Ten,tk.Trang_Thai AS TrangThai_TaiKhoan, nv.Trang_Thai AS TrangThai_NhanVien 
+      `SELECT nv.ID_NhanVien, nv.Ma_NhanVien, nv.Ho_Ten, nv.Email_NhanVien, tk.Trang_Thai AS TrangThai_TaiKhoan, nv.Trang_Thai AS TrangThai_NhanVien 
       FROM TaiKhoan tk 
       JOIN NhanVien nv ON nv.ID_NhanVien = tk.ID_NhanVien
       WHERE ID_TaiKhoan = ?`,
@@ -163,11 +163,31 @@ router.get("/me", async (req, res) => {
       [req.session.ID_TaiKhoan],
     );
 
+    // Chức vụ chính đang đảm nhiệm (nếu có), chỉ để hiển thị trên thanh trên của giao diện
+    const [chucVu] = await db.query(
+      `SELECT cv.Ten_ChucVu, pb.Ten_PhongBan, ct.Ten_CongTy
+       FROM NhanVien_ChucVu nvcv
+       JOIN ChucVu cv ON cv.ID_ChucVu = nvcv.ID_ChucVu
+       JOIN PhongBan pb ON pb.ID_PhongBan = cv.ID_PhongBan
+       JOIN CongTy ct ON ct.ID_CongTy = pb.ID_CongTy
+       WHERE nvcv.ID_NhanVien = ?
+         AND nvcv.Trang_Thai = 1
+         AND nvcv.Ngay_BatDau <= CURDATE()
+         AND (nvcv.Ngay_KetThuc IS NULL OR nvcv.Ngay_KetThuc >= CURDATE())
+       ORDER BY nvcv.La_Chinh DESC, nvcv.Ngay_BatDau DESC
+       LIMIT 1`,
+      [taiKhoan.ID_NhanVien],
+    );
+
     res.json({
       nhanVien: {
         ID_NhanVien: taiKhoan.ID_NhanVien,
         Ma_NhanVien: taiKhoan.Ma_NhanVien,
         Ho_Ten: taiKhoan.Ho_Ten,
+        Email_NhanVien: taiKhoan.Email_NhanVien,
+        Ten_ChucVu: chucVu[0]?.Ten_ChucVu ?? null,
+        Ten_PhongBan: chucVu[0]?.Ten_PhongBan ?? null,
+        Ten_CongTy: chucVu[0]?.Ten_CongTy ?? null,
       },
       quyen,
     });
