@@ -5,6 +5,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
 import { coQuyen } from "../quyen";
+import "./CongTyUpdate.css";
 const CongTyUpdate = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -79,17 +80,17 @@ const CongTyUpdate = () => {
         inputEmail_CongTy: Email_CongTy,
         inputNgay_ThanhLap: Ngay_ThanhLap,
       }),
-    }).finally(() => {
-      navigate("/DanhMucCongTy");
-    });
+    }).then((res) => {
+      // Thành công mới chuyển trang, bị từ chối thì ở lại biểu mẫu (lỗi đã hiện trên màn hình)
+      if (res.ok) navigate("/DanhMucCongTy");
+    }).catch(() => {});
   }
 
   if (chiTiet === null || congTy.length === 0) return <p>Đang tải...</p>;
   return (
     <form
       onSubmit={handleSubmit}
-      className="card border-0 shadow-sm mx-auto"
-      style={{ maxWidth: 900 }}
+      className="card border-0 shadow-sm CongTyUpdate"
     >
       <div className="card-header bg-primary text-white py-3">
         <h5 className="mb-0">
@@ -97,9 +98,11 @@ const CongTyUpdate = () => {
           Cập nhật công ty
         </h5>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
+      <div className="card-body">
+        {/* ===== MỤC 1: ĐỊNH DANH (không sửa được) ===== */}
+        <div className="cu-muc-ten">Thông tin định danh</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">ID công ty</label>
             <input
               className="form-control"
@@ -107,7 +110,7 @@ const CongTyUpdate = () => {
               disabled
             />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Mã công ty</label>
             <input
               className="form-control"
@@ -115,7 +118,21 @@ const CongTyUpdate = () => {
               disabled
             />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Trạng thái</label>
+            <input
+              className="form-control"
+              value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"}
+              disabled
+            />
+          </div>
+        </div>
+
+        {/* ===== MỤC 2: THÔNG TIN DOANH NGHIỆP ===== */}
+        <div className="cu-muc-ten">Thông tin doanh nghiệp</div>
+        <div className="row g-3 mb-4">
+          {/* 3 ô một hàng khi có ô Công ty cha, 2 ô một hàng khi không có: luôn đủ hàng */}
+          <div className={duocDoiCha ? "col-md-4" : "col-md-6"}>
             <label className="form-label fw-semibold">
               Tên công ty <span className="text-danger">*</span>
             </label>
@@ -127,7 +144,7 @@ const CongTyUpdate = () => {
             />
           </div>
           {duocDoiCha && (
-            <div className="col-md-6">
+            <div className="col-md-4">
               <label className="form-label fw-semibold">Công ty cha</label>
               <select
                 className="form-select"
@@ -143,7 +160,21 @@ const CongTyUpdate = () => {
               </select>
             </div>
           )}
-          <div className="col-md-6">
+          <div className={duocDoiCha ? "col-md-4" : "col-md-6"}>
+            <label className="form-label fw-semibold">Ngày thành lập</label>
+            <input
+              className="form-control"
+              type="date"
+              name="ngay_ThanhLap"
+              defaultValue={doiNgay(chiTiet.Ngay_ThanhLap)}
+            />
+          </div>
+        </div>
+
+        {/* ===== MỤC 3: LIÊN HỆ ===== */}
+        <div className="cu-muc-ten">Thông tin liên hệ</div>
+        <div className="row g-3">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">
               Địa điểm <span className="text-danger">*</span>
             </label>
@@ -154,7 +185,7 @@ const CongTyUpdate = () => {
               required
             />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">
               Số điện thoại <span className="text-danger">*</span>
             </label>
@@ -166,7 +197,7 @@ const CongTyUpdate = () => {
               required
             />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">
               Email <span className="text-danger">*</span>
             </label>
@@ -176,23 +207,6 @@ const CongTyUpdate = () => {
               name="email_CongTy"
               defaultValue={chiTiet.Email_CongTy}
               required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Ngày thành lập</label>
-            <input
-              className="form-control"
-              type="date"
-              name="ngay_ThanhLap"
-              defaultValue={doiNgay(chiTiet.Ngay_ThanhLap)}
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Trạng thái</label>
-            <input
-              className="form-control"
-              value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"}
-              disabled
             />
           </div>
         </div>

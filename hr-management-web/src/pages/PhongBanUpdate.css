@@ -1,0 +1,47 @@
+/* Cập nhật phòng ban (file đi kèm PhongBanUpdate.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.PhongBanUpdate {
+  --accent: var(--hr-teal);
+  --accent-50: var(--hr-teal-50);
+  --accent-100: #bfe6df;
+}
+
+/* Thẻ biểu mẫu: viền trên theo màu nhấn, tiêu đề chuyển màu từ navy sang màu nhấn */
+.app-content .PhongBanUpdate.card {
+  border-top: 4px solid var(--accent) !important;
+}
+
+.app-content .PhongBanUpdate .card-header.bg-primary {
+  background: linear-gradient(120deg, var(--hr-navy-900) 0%, var(--accent) 100%) !important;
+}
+
+.PhongBanUpdate .card-body {
+  padding: 1.75rem 2rem;
+}
+
+/* Dấu * bắt buộc rõ hơn */
+.PhongBanUpdate .text-danger {
+  font-weight: 700;
+}
+
+/* Ô nhập lấy màu nhấn khi đang chọn */
+.PhongBanUpdate .form-control:focus,
+.PhongBanUpdate .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.22rem rgba(15, 23, 42, 0.07), 0 0 0 1px var(--accent);
+}
+
+/* Chân biểu mẫu: nút cách đều, nền nhạt */
+.PhongBanUpdate .card-footer {
+  padding: 1rem 2rem !important;
+}
+
+/* Trường không được sửa (ID, mã, công ty...): nét đứt, nền xám để phân biệt với ô sửa được */
+.PhongBanUpdate .form-control:disabled,
+.PhongBanUpdate .form-select:disabled {
+  border-style: dashed;
+  background: #f4f6fa;
+  color: var(--hr-text-500);
+  cursor: not-allowed;
+}

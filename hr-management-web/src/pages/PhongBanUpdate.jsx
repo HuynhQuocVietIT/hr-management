@@ -4,6 +4,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
 import { chiPhamViHep } from "../quyen";
+import "./PhongBanUpdate.css";
 const PhongBanUpdate = () => {
   // inputTen_PhongBan,
   // inputID_PhongBanCha
@@ -88,9 +89,10 @@ const PhongBanUpdate = () => {
         inputEmail_PhongBan: Email_PhongBan,
         inputNgay_ThanhLap: Ngay_ThanhLap,
       }),
-    }).finally(() => {
-      navigate("/DanhMucPhongBan");
-    });
+    }).then((res) => {
+      // Thành công mới chuyển trang, bị từ chối thì ở lại biểu mẫu (lỗi đã hiện trên màn hình)
+      if (res.ok) navigate("/DanhMucPhongBan");
+    }).catch(() => {});
   }
 
   if (chiTiet === null || phongBan.length === 0 || congTy.length === 0)
@@ -99,8 +101,7 @@ const PhongBanUpdate = () => {
 
     <form
       onSubmit={handleSubmit}
-      className="card border-0 shadow-sm mx-auto"
-      style={{ maxWidth: 900 }}
+      className="card border-0 shadow-sm PhongBanUpdate"
     >
       <div className="card-header bg-primary text-white py-3">
         <h5 className="mb-0">
@@ -108,10 +109,10 @@ const PhongBanUpdate = () => {
           Cập nhật phòng ban
         </h5>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-
-          <div className="col-md-6">
+      <div className="card-body">
+        <div className="muc-ten">Thông tin định danh</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">ID phòng ban</label>
             <input
               className="form-control"
@@ -119,8 +120,7 @@ const PhongBanUpdate = () => {
               disabled
             />
           </div>
-
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Mã phòng ban</label>
             <input
               className="form-control"
@@ -128,8 +128,18 @@ const PhongBanUpdate = () => {
               disabled
             />
           </div>
-
-          <div className="col-md-6">
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Trạng thái</label>
+            <input
+              className="form-control"
+              value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"}
+              disabled
+            />
+          </div>
+        </div>
+        <div className="muc-ten">Thông tin phòng ban</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Tên phòng ban <span className="text-danger">*</span></label>
             <input
               className="form-control"
@@ -138,8 +148,7 @@ const PhongBanUpdate = () => {
               required
             />
           </div>
-
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Công ty</label>
             <input
               className="form-control"
@@ -151,8 +160,7 @@ const PhongBanUpdate = () => {
               disabled
             />
           </div>
-
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Phòng ban cha</label>
             <select
               className="form-select"
@@ -180,7 +188,9 @@ const PhongBanUpdate = () => {
               ))}
             </select>
           </div>
-
+        </div>
+        <div className="muc-ten">Liên hệ và thời gian</div>
+        <div className="row g-3">
           <div className="col-md-6">
             <label className="form-label fw-semibold">Email</label>
             <input
@@ -190,7 +200,6 @@ const PhongBanUpdate = () => {
               defaultValue={chiTiet.Email_PhongBan ?? ""}
             />
           </div>
-
           <div className="col-md-6">
             <label className="form-label fw-semibold">Ngày thành lập</label>
             <input
@@ -198,15 +207,6 @@ const PhongBanUpdate = () => {
               type="date"
               name="ngay_ThanhLap"
               defaultValue={doiNgay(chiTiet.Ngay_ThanhLap)}
-            />
-          </div>
-
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Trạng thái</label>
-            <input
-              className="form-control"
-              value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"}
-              disabled
             />
           </div>
         </div>

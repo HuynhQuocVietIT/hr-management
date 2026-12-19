@@ -1,0 +1,117 @@
+/* Thêm nhân viên (file đi kèm NhanVienCreate.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.NhanVienCreate {
+  --accent: var(--hr-sky);
+  --accent-50: var(--hr-sky-50);
+  --accent-100: #bfdff0;
+}
+
+/* Thẻ biểu mẫu: viền trên theo màu nhấn, tiêu đề chuyển màu từ navy sang màu nhấn */
+.app-content .NhanVienCreate.card {
+  border-top: 4px solid var(--accent) !important;
+}
+
+.app-content .NhanVienCreate .card-header.bg-primary {
+  background: linear-gradient(120deg, var(--hr-navy-900) 0%, var(--accent) 100%) !important;
+}
+
+.NhanVienCreate .card-body {
+  padding: 1.75rem 2rem;
+}
+
+/* Dấu * bắt buộc rõ hơn */
+.NhanVienCreate .text-danger {
+  font-weight: 700;
+}
+
+/* Ô nhập lấy màu nhấn khi đang chọn */
+.NhanVienCreate .form-control:focus,
+.NhanVienCreate .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.22rem rgba(15, 23, 42, 0.07), 0 0 0 1px var(--accent);
+}
+
+/* Chân biểu mẫu: nút cách đều, nền nhạt */
+.NhanVienCreate .card-footer {
+  padding: 1rem 2rem !important;
+}
+
+/* Biểu mẫu thêm mới: ô chọn và ô nhập cùng chiều cao cho thẳng hàng */
+.NhanVienCreate .form-control,
+.NhanVienCreate .form-select {
+  min-height: 42px;
+}
+
+/* ===== Hộp thông tin tài khoản vừa tạo ===== */
+.tk-nen {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(7, 26, 51, 0.55);
+  backdrop-filter: blur(2px);
+}
+.tk-hop {
+  width: min(460px, 100%);
+  padding: 1.75rem;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--hr-shadow-lg);
+}
+.tk-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: var(--hr-success-50);
+  color: var(--hr-success);
+  font-size: 1.5rem;
+}
+.tk-tieude {
+  margin: 0 0 0.4rem;
+  text-align: center;
+  font-family: var(--hr-font-head);
+  font-weight: 700;
+  color: var(--hr-text-900);
+}
+.tk-mota {
+  margin: 0 0 1.1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--hr-text-500);
+}
+.tk-dong {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--hr-line);
+  border-radius: 10px;
+  background: #f8fafd;
+}
+.tk-nhan {
+  flex: 0 0 110px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hr-text-500);
+}
+.tk-dong b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--hr-text-900);
+}
+.tk-matkhau {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  user-select: all;
+}

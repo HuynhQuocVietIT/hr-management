@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useOutletContext } from "react-router-dom";
 import { coQuyen } from "../quyen";
 import goiApi from "../api";
+import "./DanhMucCongTy.css";
 export default function DanhMucCongTy() {
   const navigate = useNavigate();
   const { quyen } = useOutletContext();
@@ -31,10 +32,11 @@ export default function DanhMucCongTy() {
       }),
     }).finally(() => {
       loadDanhMucCongTy();
-    });
+    })
+      .catch(() => {});
   };
   return (
-    <div>
+    <div className="DanhMucCongTy">
       <div className="card border-0 shadow-sm">
         <div className="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h5 className="mb-0">
@@ -61,13 +63,13 @@ export default function DanhMucCongTy() {
               {/* Dòng 1: tên nhóm, colSpan gộp cột */}
               <tr>
                 <th
-                  colSpan={5}
+                  colSpan={3}
                   className="table-primary border border-secondary-subtle"
                 >
                   Thông tin công ty
                 </th>
                 <th
-                  colSpan={3}
+                  colSpan={1}
                   className="table-success border border-secondary-subtle"
                 >
                   Thông tin liên hệ
@@ -88,25 +90,13 @@ export default function DanhMucCongTy() {
                   STT
                 </th>
                 <th className="table-primary border border-secondary-subtle">
-                  ID
-                </th>
-                <th className="table-primary border border-secondary-subtle">
                   Mã công ty
                 </th>
                 <th className="table-primary border border-secondary-subtle">
                   Tên công ty
                 </th>
-                <th className="table-primary border border-secondary-subtle">
-                  Công ty cha
-                </th>
                 <th className="table-success border border-secondary-subtle">
                   Địa điểm
-                </th>
-                <th className="table-success border border-secondary-subtle">
-                  Số điện thoại
-                </th>
-                <th className="table-success border border-secondary-subtle">
-                  Email
                 </th>
                 <th className="table-info border border-secondary-subtle">
                   Ngày thành lập
@@ -123,19 +113,9 @@ export default function DanhMucCongTy() {
               {congTy?.map((itemcongty, index) => (
                 <tr key={index}>
                   <td>{index + 1}</td>
-                  <td>{itemcongty.ID_CongTy}</td>
                   <td>{itemcongty.Ma_CongTy}</td>
                   <td>{itemcongty.Ten_CongTy}</td>
-                  <td>
-                    {congTy.map((cha) =>
-                      cha.ID_CongTy === itemcongty.ID_CongTyCha
-                        ? cha.Ten_CongTy
-                        : "",
-                    )}
-                  </td>
                   <td>{itemcongty.Dia_Diem}</td>
-                  <td>{itemcongty.SDT_CongTy}</td>
-                  <td>{itemcongty.Email_CongTy}</td>
                   <td>
                     {itemcongty.Ngay_ThanhLap &&
                       new Date(itemcongty.Ngay_ThanhLap).toLocaleDateString(
@@ -150,7 +130,7 @@ export default function DanhMucCongTy() {
                       className={
                         itemcongty.Trang_Thai === 1
                           ? "badge text-bg-success"
-                          : "badge text-bg-secondary"
+                          : "badge text-bg-danger"
                       }
                     >
                       {itemcongty.Trang_Thai === 1
@@ -163,7 +143,10 @@ export default function DanhMucCongTy() {
                       {/* Chỉ cấp tập đoàn (ALL) được ngừng hoặc mở lại công ty */}
                       {coQuyen(quyen, "COM_STATUS", "ALL") && (
                         <select
-                          className="form-select form-select-sm w-auto rounded-pill"
+                          className={
+                            "form-select form-select-sm w-auto rounded-pill " +
+                            (itemcongty.Trang_Thai === 1 ? "tt-hoatdong" : "tt-ngung")
+                          }
                           name="trangThai"
                           value={itemcongty.Trang_Thai}
                           onChange={(e) => {

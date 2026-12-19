@@ -1,0 +1,89 @@
+/* Đổi mật khẩu (file đi kèm DoiMatKhau.jsx) */
+
+.DoiMatKhau > .card-body {
+  padding: 1.75rem 2rem 1rem;
+}
+
+/* ===== Tiêu đề ===== */
+.DoiMatKhau .dmk-dau {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--hr-line);
+}
+.DoiMatKhau .dmk-dau-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--hr-primary), var(--hr-sky));
+  color: #fff;
+  font-size: 1.4rem;
+  box-shadow: 0 6px 16px rgba(31, 85, 194, 0.28);
+}
+.DoiMatKhau .dmk-dau-ten {
+  margin: 0;
+  font-family: var(--hr-font-head);
+  font-weight: 700;
+  color: var(--hr-text-900);
+}
+.DoiMatKhau .dmk-dau-mota {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--hr-text-500);
+}
+
+/* ===== Ô mật khẩu: biểu tượng khóa bên trái, nút hiện/ẩn bên phải ===== */
+.DoiMatKhau .form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--hr-text-700);
+}
+.DoiMatKhau .dmk-o {
+  position: relative;
+}
+.DoiMatKhau .dmk-o .form-control {
+  padding-left: 2.6rem;
+  padding-right: 2.8rem;
+}
+.DoiMatKhau .dmk-o-icon {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  transform: translateY(-50%);
+  color: var(--hr-text-400);
+  pointer-events: none;
+}
+.DoiMatKhau .dmk-o-hien {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0.55rem;
+  color: var(--hr-text-400);
+  cursor: pointer;
+}
+.DoiMatKhau .dmk-o-hien:hover {
+  color: var(--hr-primary);
+}
+.DoiMatKhau .dmk-loi {
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--hr-danger);
+}
+
+/* ===== Lưu ý ===== */
+.DoiMatKhau .dmk-luuy {
+  margin: 0.5rem 0 0;
+  padding: 0.8rem 1rem 0.8rem 2rem;
+  border-radius: 10px;
+  background: #f8fafd;
+  font-size: 0.8rem;
+  color: var(--hr-text-500);
+}

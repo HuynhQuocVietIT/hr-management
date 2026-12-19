@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import goiApi from "../api";
 import { coQuyen } from "../quyen";
+import "./ChiTietCongTy.css";
 const ChiTietCongTy = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -27,6 +28,15 @@ const ChiTietCongTy = () => {
   useEffect(() => {
     xemThongTinCongTy(id);
   }, [id]);
+
+  // Tên công ty cha (API chi tiết chỉ trả ID nên tra trong danh sách công ty)
+  const [dsCongTy, setDsCongTy] = useState([]);
+  useEffect(() => {
+    goiApi("/CongTy/")
+      .then((res) => res.json())
+      .then((res) => setDsCongTy(Array.isArray(res) ? res : []))
+      .catch(() => {});
+  }, []);
 
   // "1993-08-07T17:00:00.000Z" -> "08/08/1993" (giờ Việt Nam)
   const doiNgay = (giaTri) => {
@@ -58,85 +68,107 @@ const ChiTietCongTy = () => {
     );
   if (chiTiet === null) return <p>Đang tải...</p>;
 
-  return (
-    <div className="card border-0 shadow-sm mx-auto" style={{ maxWidth: 900 }}>
-      <div className="card-header bg-primary text-white py-3">
-        <h5 className="mb-0">
-          <i className="bi bi-building me-2"></i>
-          Chi tiết công ty
-        </h5>
+  const congTyCha = dsCongTy.find((ct) => ct.ID_CongTy === chiTiet.ID_CongTyCha);
+  const hoatDong = chiTiet.Trang_Thai === 1;
+
+  // Một trường dữ liệu: nhãn in hoa nhỏ phía trên, giá trị trong ô nền nhạt
+  const truong = (bieuTuong, nhan, giaTri) => (
+    <div className="col-md-6">
+      <div className="truong">
+        <span className="truong-icon">
+          <i className={"bi bi-" + bieuTuong}></i>
+        </span>
+        <label className="form-label">{nhan}</label>
+        <div className="ct-giatri">{giaTri || "—"}</div>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">ID công ty</label>
-            <input className="form-control" value={chiTiet.ID_CongTy} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Mã công ty</label>
-            <input className="form-control" value={chiTiet.Ma_CongTy} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Tên công ty</label>
-            <input className="form-control" value={chiTiet.Ten_CongTy} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">ID công ty cha</label>
-            <input
-              className="form-control"
-              value={chiTiet.ID_CongTyCha ?? "Không có công ty cha"}
-              disabled
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Địa điểm</label>
-            <input className="form-control" value={chiTiet.Dia_Diem ?? ""} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Số điện thoại</label>
-            <input className="form-control" value={chiTiet.SDT_CongTy ?? ""} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Email</label>
-            <input className="form-control" value={chiTiet.Email_CongTy ?? ""} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Ngày thành lập</label>
-            <input
-              className="form-control"
-              value={doiNgay(chiTiet.Ngay_ThanhLap)}
-              disabled
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Trạng thái</label>
-            <input
-              className="form-control"
-              value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"}
-              disabled
-            />
+    </div>
+  );
+
+  return (
+    <div className="ChiTietCongTy">
+      {/* ===== TIÊU ĐỀ: logo, tên, mã, địa điểm và trạng thái trên cùng một hàng ===== */}
+      <div className="card border-0 shadow-sm mb-3 ct-dau">
+        <div className="card-body">
+          <span className="ct-logo">
+            <i className="bi bi-building"></i>
+          </span>
+          <h4 className="ct-ten">{chiTiet.Ten_CongTy}</h4>
+          <span className="ct-ma">{chiTiet.Ma_CongTy}</span>
+          {chiTiet.Dia_Diem && (
+            <span className="ct-diadiem">
+              <i className="bi bi-geo-alt"></i>
+              {chiTiet.Dia_Diem}
+            </span>
+          )}
+          <span
+            className={"ct-trangthai " + (hoatDong ? "ct-tt-xanh" : "ct-tt-do")}
+          >
+            <i className="bi bi-circle-fill"></i>
+            {hoatDong ? "Đang hoạt động" : "Ngừng hoạt động"}
+          </span>
+        </div>
+      </div>
+
+      {/* ===== CỤM 1: THÔNG TIN DOANH NGHIỆP ===== */}
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white py-3">
+          <b>Thông tin doanh nghiệp</b>
+        </div>
+        <div className="card-body">
+          <div className="row g-3">
+            {truong("building", "Tên công ty", chiTiet.Ten_CongTy)}
+            {truong("upc-scan", "Mã công ty", chiTiet.Ma_CongTy)}
+            {truong(
+              "diagram-2",
+              "Công ty cha",
+              chiTiet.ID_CongTyCha === null
+                ? "Không có công ty cha"
+                : (congTyCha?.Ten_CongTy ?? "Công ty #" + chiTiet.ID_CongTyCha),
+            )}
+            {truong("calendar-event", "Ngày thành lập", doiNgay(chiTiet.Ngay_ThanhLap))}
           </div>
         </div>
       </div>
-      <div className="card-footer d-flex justify-content-end gap-2 py-3">
-        <button
-          className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
-          type="button"
-          onClick={() => navigate("/DanhMucCongTy")}
-        >
-          <i className="bi bi-arrow-left me-1"></i>
-          Quay lại
-        </button>
-        {duocSua && (
+
+      {/* ===== CỤM 2: THÔNG TIN LIÊN HỆ ===== */}
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white py-3">
+          <b>Thông tin liên hệ</b>
+        </div>
+        <div className="card-body">
+          <div className="row g-3">
+            {truong("geo-alt", "Địa điểm", chiTiet.Dia_Diem)}
+            {truong("telephone", "Số điện thoại", chiTiet.SDT_CongTy)}
+            {truong("envelope", "Email", chiTiet.Email_CongTy)}
+          </div>
+        </div>
+      </div>
+
+      {/* ===== NÚT THAO TÁC Ở CUỐI TRANG ===== */}
+      <div className="ct-chan">
+        <span className="ct-chan-ma">
+          Mã định danh hệ thống: #{chiTiet.ID_CongTy}
+        </span>
+        <div className="ct-nut">
           <button
-            className="btn rounded-pill text-nowrap btn-primary px-4"
+            className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
             type="button"
-            onClick={() => navigate("/CongTyUpdate/" + id)}
+            onClick={() => navigate("/DanhMucCongTy")}
           >
-            <i className="bi bi-pencil-square me-1"></i>
-            Cập nhật
+            <i className="bi bi-arrow-left me-1"></i>
+            Quay lại
           </button>
-        )}
+          {duocSua && (
+            <button
+              className="btn rounded-pill text-nowrap btn-primary px-4"
+              type="button"
+              onClick={() => navigate("/CongTyUpdate/" + id)}
+            >
+              <i className="bi bi-pencil-square me-1"></i>
+              Cập nhật
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

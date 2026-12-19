@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router-dom";
 import goiApi from "../api";
 import { coQuyen } from "../quyen";
+import "./ChiTietChucVu.css";
 const ChiTietChucVu = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -49,81 +50,94 @@ const ChiTietChucVu = () => {
       </div>
     );
   if (chiTiet === null) return <p>Đang tải...</p>;
-  return (
-    <div className="card border-0 shadow-sm mx-auto" style={{ maxWidth: 900 }}>
-      <div className="card-header bg-primary text-white py-3">
-        <h5 className="mb-0">
-          <i className="bi bi-briefcase me-2"></i>
-          Chi tiết chức vụ
-        </h5>
+  const hoatDong = chiTiet.Trang_Thai === 1;
+
+  // Một trường dữ liệu: biểu tượng | nhãn | giá trị trên cùng một hàng
+  const truong = (bieuTuong, nhan, giaTri, cot = "col-md-6") => (
+    <div className={cot}>
+      <div className="truong">
+        <span className="truong-icon">
+          <i className={"bi bi-" + bieuTuong}></i>
+        </span>
+        <label className="form-label">{nhan}</label>
+        <div className="ct-giatri">{giaTri || "—"}</div>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">ID chức vụ</label>
-            <input className="form-control" value={chiTiet.ID_ChucVu} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Mã chức vụ</label>
-            <input className="form-control" value={chiTiet.Ma_ChucVu} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Tên chức vụ</label>
-            <input className="form-control" value={chiTiet.Ten_ChucVu} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Mô tả</label>
-            <input
-              className="form-control"
-              value={chiTiet.Mo_Ta ?? ""}
-              disabled
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">ID công ty</label>
-            <input className="form-control" value={chiTiet.ID_CongTy} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Công ty</label>
-            <input className="form-control" value={chiTiet.Ten_CongTy} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">ID phòng ban</label>
-            <input className="form-control" value={chiTiet.ID_PhongBan} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Phòng ban</label>
-            <input className="form-control" value={chiTiet.Ten_PhongBan} disabled />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Trạng thái</label>
-            <input
-              className="form-control"
-              value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"}
-              disabled
-            />
+    </div>
+  );
+
+  return (
+    <div className="ChiTietChucVu">
+      {/* ===== TIÊU ĐỀ: mọi thứ trên một hàng ===== */}
+      <div className="card border-0 shadow-sm mb-3 ct-dau">
+        <div className="card-body">
+          <span className="ct-logo">
+            <i className="bi bi-award"></i>
+          </span>
+          <h4 className="ct-ten">{chiTiet.Ten_ChucVu}</h4>
+          <span className="ct-ma">{chiTiet.Ma_ChucVu}</span>
+          <span className="ct-diadiem">
+            <i className="bi bi-diagram-3"></i>
+            {chiTiet.Ten_PhongBan} · {chiTiet.Ten_CongTy}
+          </span>
+          <span
+            className={"ct-trangthai " + (hoatDong ? "ct-tt-xanh" : "ct-tt-do")}
+          >
+            <i className="bi bi-circle-fill"></i>
+            {hoatDong ? "Đang hoạt động" : "Ngừng hoạt động"}
+          </span>
+        </div>
+      </div>
+
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white py-3">
+          <b>Thông tin chức vụ</b>
+        </div>
+        <div className="card-body">
+          <div className="row g-3">
+            {truong("award", "Tên chức vụ", chiTiet.Ten_ChucVu)}
+            {truong("upc-scan", "Mã chức vụ", chiTiet.Ma_ChucVu)}
+            {truong("card-text", "Mô tả", chiTiet.Mo_Ta, "col-12")}
           </div>
         </div>
       </div>
-      <div className="card-footer d-flex justify-content-end gap-2 py-3">
-        <button
-          className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
-          type="button"
-          onClick={() => navigate("/DanhMucChucVu")}
-        >
-          <i className="bi bi-arrow-left me-1"></i>
-          Quay lại
-        </button>
-        {duocSua && (
+
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white py-3">
+          <b>Đơn vị trực thuộc</b>
+        </div>
+        <div className="card-body">
+          <div className="row g-3">
+            {truong("building", "Công ty", chiTiet.Ten_CongTy)}
+            {truong("diagram-3", "Phòng ban", chiTiet.Ten_PhongBan)}
+          </div>
+        </div>
+      </div>
+
+      {/* ===== NÚT THAO TÁC Ở CUỐI TRANG ===== */}
+      <div className="ct-chan">
+        <span className="ct-chan-ma">
+          Mã định danh hệ thống: #{chiTiet.ID_ChucVu}
+        </span>
+        <div className="ct-nut">
           <button
-            className="btn rounded-pill text-nowrap btn-primary px-4"
+            className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
             type="button"
-            onClick={() => navigate("/ChucVuUpdate/" + id)}
+            onClick={() => navigate("/DanhMucChucVu")}
           >
-            <i className="bi bi-pencil-square me-1"></i>
-            Cập nhật
+            <i className="bi bi-arrow-left me-1"></i>
+            Quay lại
           </button>
-        )}
+          {duocSua && (
+            <button
+              className="btn rounded-pill text-nowrap btn-primary px-4"
+              type="button"
+              onClick={() => navigate("/ChucVuUpdate/" + id)}
+            >
+              <i className="bi bi-pencil-square me-1"></i>
+              Cập nhật
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

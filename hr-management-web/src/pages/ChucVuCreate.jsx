@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import goiApi from "../api";
+import "./ChucVuCreate.css";
 const ChucVuCreate = () => {
   // inputTen_ChucVu,
   // inputMo_Ta,
@@ -67,15 +68,15 @@ const ChucVuCreate = () => {
         inputID_CongTy: Number(ID_CongTy),
         inputID_PhongBan: ID_PhongBan === "" ? "" : Number(ID_PhongBan),
       }),
-    }).finally(() => {
-      navigate("/DanhMucChucVu");
-    });
+    }).then((res) => {
+      // Thành công mới chuyển trang, bị từ chối thì ở lại biểu mẫu (lỗi đã hiện trên màn hình)
+      if (res.ok) navigate("/DanhMucChucVu");
+    }).catch(() => {});
   }
   return (
     <form
       onSubmit={handleSubmit}
-      className="card border-0 shadow-sm mx-auto"
-      style={{ maxWidth: 900 }}
+      className="card border-0 shadow-sm ChucVuCreate"
     >
       <div className="card-header bg-primary text-white py-3">
         <h5 className="mb-0">
@@ -83,17 +84,18 @@ const ChucVuCreate = () => {
           Thêm chức vụ
         </h5>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
+      <div className="card-body">
+        <div className="muc-ten">Thông tin chức vụ</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Tên chức vụ <span className="text-danger">*</span></label>
             <input className="form-control" name="ten_ChucVu" required />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Mô tả <span className="text-danger">*</span></label>
             <input className="form-control" name="mo_Ta" required />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Trạng thái <span className="text-danger">*</span></label>
             <select
               className="form-select"
@@ -105,6 +107,9 @@ const ChucVuCreate = () => {
               <option value="0">Ngừng hoạt động</option>
             </select>
           </div>
+        </div>
+        <div className="muc-ten">Đơn vị trực thuộc</div>
+        <div className="row g-3">
           <div className="col-md-6">
             <label className="form-label fw-semibold">Công ty <span className="text-danger">*</span></label>
             {/* Khi chọn công ty: lưu vào idCongTy, React vẽ lại ô Phòng Ban */}

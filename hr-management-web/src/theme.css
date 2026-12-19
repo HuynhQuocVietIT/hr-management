@@ -1,0 +1,504 @@
+/* ==========================================================================
+   HR MANAGEMENT: GIAO DIỆN DÙNG CHUNG (SaaS nhân sự doanh nghiệp)
+   - Chỉ thêm lớp giao diện, không đổi logic hay tên biến trong code.
+   - Bảng màu: xanh navy (tin cậy, doanh nghiệp) + xanh dương làm màu chủ đạo,
+     xanh ngọc làm màu nhấn, nền xám xanh dịu mắt.
+   - Ghi đè biến Bootstrap để các trang cũ tự đổi theo.
+   ========================================================================== */
+
+:root {
+  /* Bảng màu thương hiệu */
+  --hr-navy-950: #071a33;
+  --hr-navy-900: #0b2447;
+  --hr-navy-800: #12325f;
+  --hr-primary: #1f55c2;
+  --hr-primary-600: #1a46a0;
+  --hr-primary-100: #d9e5fa;
+  --hr-primary-50: #eef3fc;
+  --hr-teal: #0e8f80;
+  --hr-teal-50: #e0f3f0;
+  --hr-violet: #6247c4;
+  --hr-violet-50: #ede9fb;
+  --hr-sky: #0b7ea6;
+  --hr-sky-50: #e1f1f8;
+  --hr-amber: #c27a0e;
+  --hr-amber-50: #fdf1da;
+  --hr-success: #12805c;
+  --hr-success-50: #dff5ea;
+  --hr-danger: #c0392b;
+  --hr-danger-50: #fbe8e5;
+
+  /* Màu chữ, đường viền, nền */
+  --hr-text-900: #101a2c;
+  --hr-text-700: #2f3b52;
+  --hr-text-500: #5f6c84;
+  --hr-text-400: #8e9ab0;
+  --hr-line: #e2e7f0;
+  --hr-line-soft: #eceff6;
+  --hr-bg: #f4f6fa;
+  --hr-surface: #ffffff;
+
+  --hr-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --hr-font-head: "Be Vietnam Pro", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --hr-radius: 14px;
+  --hr-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --hr-shadow: 0 1px 2px rgba(16, 24, 40, 0.04),
+    0 6px 20px rgba(16, 24, 40, 0.06);
+  --hr-shadow-lg: 0 12px 32px rgba(11, 34, 67, 0.18);
+
+  /* Ghi đè biến Bootstrap */
+  --bs-font-sans-serif: var(--hr-font-body);
+  --bs-body-font-family: var(--bs-font-sans-serif);
+  --bs-body-font-size: 0.9rem;
+  --bs-body-color: var(--hr-text-700);
+  --bs-body-bg: var(--hr-bg);
+  --bs-heading-color: var(--hr-text-900);
+  --bs-primary: var(--hr-primary);
+  --bs-primary-rgb: 31, 85, 194;
+  --bs-link-color: var(--hr-primary);
+  --bs-link-hover-color: var(--hr-primary-600);
+  --bs-success: var(--hr-success);
+  --bs-success-rgb: 18, 128, 92;
+  --bs-danger: var(--hr-danger);
+  --bs-danger-rgb: 192, 57, 43;
+  --bs-border-color: var(--hr-line);
+  --bs-secondary-border-subtle: var(--hr-line);
+  --bs-border-radius: 0.6rem;
+  --bs-border-radius-lg: 0.8rem;
+  --bs-secondary-color: var(--hr-text-500);
+}
+
+body {
+  background: var(--hr-bg);
+  color: var(--hr-text-700);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--hr-font-head);
+  color: var(--hr-text-900);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--hr-primary-100);
+}
+
+/* Thanh cuộn mảnh */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c5cfdf transparent;
+}
+
+/* ==========================================================================
+   LÀM ĐẸP CÁC TRANG CŨ (chỉ đổi kiểu, không đổi nội dung)
+   Phạm vi: bên trong .app-content
+   ========================================================================== */
+
+/* ----- Tiêu đề trang chi tiết ----- */
+.app-content h4.mb-3 {
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--hr-text-900);
+}
+
+/* ----- Thẻ (card) ----- */
+.app-content .card,
+.app-content .card.border-0 {
+  border: 1px solid var(--hr-line) !important;
+  border-radius: var(--hr-radius);
+  box-shadow: var(--hr-shadow-sm) !important;
+  background: #fff;
+  overflow: hidden;
+}
+
+.app-content .card-header:not(.bg-primary) {
+  background: #fff !important;
+  border-bottom: 1px solid var(--hr-line-soft);
+  padding: 1rem 1.25rem !important;
+}
+
+.app-content .card-header.bg-primary {
+  background: linear-gradient(120deg, var(--hr-navy-900), var(--hr-primary)) !important;
+  border-bottom: 0;
+  padding: 1rem 1.25rem !important;
+}
+
+.app-content .card-header h5,
+.app-content .card-header b {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--hr-text-900);
+}
+
+.app-content .card-header.bg-primary h5 {
+  color: #fff;
+}
+
+/* Biểu tượng đầu tiêu đề: ô vuông bo tròn có nền nhạt */
+.app-content .card-header h5 > .bi:first-child {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 0.7rem !important;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  background: var(--hr-primary-50);
+  color: var(--hr-primary) !important;
+  vertical-align: middle;
+}
+
+.app-content .card-header.bg-primary h5 > .bi:first-child {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff !important;
+}
+
+.app-content .card-footer {
+  background: #fafbfd;
+  border-top: 1px solid var(--hr-line-soft);
+}
+
+.app-content .card-body {
+  padding: 1.25rem;
+}
+
+/* ----- Bảng danh mục ----- */
+.app-content .table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: #f5f8fe;
+  --bs-table-color: var(--hr-text-700);
+  font-size: 0.875rem;
+  margin-bottom: 0;
+}
+
+.app-content .table-bordered > :not(caption) > * {
+  border-width: 0;
+}
+
+.app-content .table-bordered > :not(caption) > * > * {
+  border-width: 0 0 1px 0;
+  border-color: var(--hr-line-soft);
+}
+
+.app-content .table > tbody > tr > td {
+  padding: 0.75rem 0.8rem;
+  vertical-align: middle;
+}
+
+.app-content .table > thead > tr > th {
+  padding: 0.7rem 0.8rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Ô tiêu đề có sẵn class .border / .border-secondary-subtle (đóng khung đầy đủ):
+   chỉ giữ đường kẻ dưới cho gọn */
+.app-content .table th.border {
+  border-width: 0 0 1px 0 !important;
+  border-color: var(--hr-line) !important;
+}
+
+/* Nhóm cột: mỗi nhóm một sắc nhạt khác nhau, thống nhất bảng màu thương hiệu */
+.app-content .table th.table-primary {
+  --bs-table-bg: #e6eefc;
+  --bs-table-color: #1a3f87;
+}
+
+.app-content .table th.table-success {
+  --bs-table-bg: #e0f3ee;
+  --bs-table-color: #0d6b5c;
+}
+
+.app-content .table th.table-info {
+  --bs-table-bg: #e6f1f8;
+  --bs-table-color: #145a82;
+}
+
+.app-content .table th.table-warning {
+  --bs-table-bg: #fbf0dc;
+  --bs-table-color: #85540a;
+}
+
+.app-content .table th.table-light,
+.app-content .table .table-light th {
+  --bs-table-bg: #f1f5f9;
+  --bs-table-color: var(--hr-text-500);
+}
+
+/* ----- Nhãn trạng thái (badge) dạng viên thuốc, nền nhạt ----- */
+.app-content .badge,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38em 0.8em;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.badge.text-bg-success {
+  background-color: var(--hr-success-50) !important;
+  color: #0e6b4c !important;
+}
+
+.badge.text-bg-secondary {
+  background-color: #eceff4 !important;
+  color: #5b6678 !important;
+}
+
+.badge.text-bg-warning {
+  background-color: var(--hr-amber-50) !important;
+  color: #85540a !important;
+}
+
+.badge.text-bg-danger {
+  background-color: var(--hr-danger-50) !important;
+  color: #a02f23 !important;
+}
+
+.badge.text-bg-info {
+  background-color: #e3f1f9 !important;
+  color: #145a82 !important;
+}
+
+.badge.text-bg-primary {
+  background-color: var(--hr-primary-50) !important;
+  color: var(--hr-primary-600) !important;
+}
+
+/* Chấm tròn đầu nhãn */
+.badge.text-bg-success::before,
+.badge.text-bg-secondary::before,
+.badge.text-bg-warning::before,
+.badge.text-bg-danger::before,
+.badge.text-bg-info::before,
+.badge.text-bg-primary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ----- Nút bấm ----- */
+.btn {
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.15s ease;
+}
+
+.btn-sm {
+  font-size: 0.8rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--hr-primary);
+  --bs-btn-border-color: var(--hr-primary);
+  --bs-btn-hover-bg: var(--hr-primary-600);
+  --bs-btn-hover-border-color: var(--hr-primary-600);
+  --bs-btn-active-bg: #173a86;
+  --bs-btn-active-border-color: #173a86;
+  --bs-btn-disabled-bg: var(--hr-primary);
+  --bs-btn-disabled-border-color: var(--hr-primary);
+  --bs-btn-focus-shadow-rgb: 31, 85, 194;
+  box-shadow: 0 1px 2px rgba(31, 85, 194, 0.3);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--hr-primary);
+  --bs-btn-border-color: #bfd0f3;
+  --bs-btn-hover-bg: var(--hr-primary);
+  --bs-btn-hover-border-color: var(--hr-primary);
+  --bs-btn-active-bg: var(--hr-primary-600);
+  --bs-btn-active-border-color: var(--hr-primary-600);
+  --bs-btn-focus-shadow-rgb: 31, 85, 194;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--hr-text-700);
+  --bs-btn-border-color: #cfd8e6;
+  --bs-btn-hover-bg: #f1f5f9;
+  --bs-btn-hover-color: var(--hr-text-900);
+  --bs-btn-hover-border-color: #b8c4d8;
+  --bs-btn-active-bg: #e6ecf4;
+  --bs-btn-active-color: var(--hr-text-900);
+  --bs-btn-active-border-color: #b8c4d8;
+}
+
+.btn-success {
+  --bs-btn-bg: var(--hr-success);
+  --bs-btn-border-color: var(--hr-success);
+  --bs-btn-hover-bg: #0e6b4c;
+  --bs-btn-hover-border-color: #0e6b4c;
+  --bs-btn-active-bg: #0b5a40;
+  --bs-btn-active-border-color: #0b5a40;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--hr-danger);
+  --bs-btn-border-color: #efc4be;
+  --bs-btn-hover-bg: var(--hr-danger);
+  --bs-btn-hover-border-color: var(--hr-danger);
+  --bs-btn-active-bg: #a02f23;
+  --bs-btn-active-border-color: #a02f23;
+}
+
+.text-primary {
+  color: var(--hr-primary) !important;
+}
+
+/* ----- Biểu mẫu ----- */
+.form-label {
+  margin-bottom: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--hr-text-700);
+}
+
+.form-control,
+.form-select {
+  padding: 0.55rem 0.8rem;
+  border-color: #d5dce8;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--hr-text-900);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control-sm,
+.form-select-sm {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--hr-primary);
+  box-shadow: 0 0 0 0.22rem rgba(31, 85, 194, 0.14);
+}
+
+.form-control:disabled,
+.form-control[readonly],
+.form-select:disabled {
+  background-color: #f4f6fa;
+  color: var(--hr-text-500);
+}
+
+.form-control::placeholder {
+  color: var(--hr-text-400);
+}
+
+/* ----- Thông báo ----- */
+.alert {
+  border: 0;
+  border-left: 4px solid currentColor;
+  border-radius: 12px;
+  font-size: 0.875rem;
+}
+
+.alert-danger {
+  background: var(--hr-danger-50);
+  color: #a02f23;
+}
+
+.alert-warning {
+  background: var(--hr-amber-50);
+  color: #85540a;
+}
+
+.alert-success {
+  background: var(--hr-success-50);
+  color: #0e6b4c;
+}
+
+.alert-info {
+  background: #e3f1f9;
+  color: #145a82;
+}
+
+
+/* ==========================================================================
+   HIỆU ỨNG VÀO TRANG (nhẹ, tự tắt nếu người dùng chọn giảm chuyển động)
+   ========================================================================== */
+@keyframes hrFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.app-content > * {
+  animation: hrFadeUp 0.3s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-content > * {
+    animation: none;
+  }
+}
+
+/* ===== Ô chọn trạng thái trong các danh mục: xanh khi hoạt động, đỏ khi ngừng ===== */
+.app-content .form-select.tt-hoatdong {
+  background-color: var(--hr-success-50);
+  border-color: #9fd9bf;
+  color: #0e6b4c;
+  font-weight: 600;
+}
+.app-content .form-select.tt-ngung {
+  background-color: var(--hr-danger-50);
+  border-color: #f0b4ad;
+  color: #a02f23;
+  font-weight: 600;
+}
+.app-content .form-select.tt-hoatdong:focus {
+  border-color: var(--hr-success);
+  box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.18);
+}
+.app-content .form-select.tt-ngung:focus {
+  border-color: var(--hr-danger);
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.18);
+}
+/* Các lựa chọn trong danh sổ xuống giữ chữ thường để dễ đọc */
+.app-content .form-select.tt-hoatdong option,
+.app-content .form-select.tt-ngung option {
+  background: #fff;
+  color: var(--hr-text-900);
+  font-weight: 400;
+}
+
+/* ===== Tiêu đề từng mục trong biểu mẫu cập nhật: vạch màu nhấn phía trước ===== */
+.app-content .muc-ten {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.9rem;
+  font-family: var(--hr-font-head);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hr-text-900);
+}
+.app-content .muc-ten::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  margin-right: 0.6rem;
+  border-radius: 3px;
+  background: var(--accent, var(--hr-primary));
+}

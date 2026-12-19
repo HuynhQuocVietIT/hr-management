@@ -4,6 +4,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
 import { coPhamViRong, duocSuaNhanVien } from "../quyen";
+import "./NhanVienUpdate.css";
 const NhanVienUpdate = () => {
   // inputHo_Ten,
   // inputGioi_Tinh,
@@ -79,9 +80,10 @@ const NhanVienUpdate = () => {
         inputDia_Chi: Dia_Chi,
         inputNgay_VaoLam: Ngay_VaoLam,
       }),
-    }).finally(() => {
-      navigate("/DanhMucNhanVien");
-    });
+    }).then((res) => {
+      // Thành công mới chuyển trang, bị từ chối thì ở lại biểu mẫu (lỗi đã hiện trên màn hình)
+      if (res.ok) navigate("/DanhMucNhanVien");
+    }).catch(() => {});
   }
 
   if (loi !== "")
@@ -108,8 +110,7 @@ const NhanVienUpdate = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="card border-0 shadow-sm mx-auto"
-      style={{ maxWidth: 900 }}
+      className="card border-0 shadow-sm NhanVienUpdate"
     >
       <div className="card-header bg-primary text-white py-3">
         <h5 className="mb-0">
@@ -117,9 +118,10 @@ const NhanVienUpdate = () => {
           Cập nhật nhân viên
         </h5>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
+      <div className="card-body">
+        <div className="muc-ten">Thông tin công việc</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-3">
             <label className="form-label fw-semibold">ID nhân viên</label>
             <input
               className="form-control"
@@ -127,7 +129,7 @@ const NhanVienUpdate = () => {
               disabled
             />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-3">
             <label className="form-label fw-semibold">Mã nhân viên</label>
             <input
               className="form-control"
@@ -135,66 +137,7 @@ const NhanVienUpdate = () => {
               disabled
             />
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Họ tên <span className="text-danger">*</span></label>
-            <input
-              className="form-control"
-              name="ho_Ten"
-              defaultValue={chiTiet.Ho_Ten}
-              required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Giới tính <span className="text-danger">*</span></label>
-            <select
-              className="form-select"
-              name="gioi_Tinh"
-              defaultValue={chiTiet.Gioi_Tinh}
-              required
-            >
-              <option value="1">Nam</option>
-              <option value="0">Nữ</option>
-            </select>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Ngày sinh <span className="text-danger">*</span></label>
-            <input
-              className="form-control"
-              type="date"
-              name="ngay_Sinh"
-              defaultValue={doiNgay(chiTiet.Ngay_Sinh)}
-              required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Số điện thoại <span className="text-danger">*</span></label>
-            <input
-              className="form-control"
-              name="sdt_NhanVien"
-              defaultValue={chiTiet.SDT_NhanVien}
-              required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Email <span className="text-danger">*</span></label>
-            <input
-              className="form-control"
-              type="email"
-              name="email_NhanVien"
-              defaultValue={chiTiet.Email_NhanVien}
-              required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Địa chỉ <span className="text-danger">*</span></label>
-            <input
-              className="form-control"
-              name="dia_Chi"
-              defaultValue={chiTiet.Dia_Chi}
-              required
-            />
-          </div>
-          <div className="col-md-6">
+          <div className="col-md-3">
             <label className="form-label fw-semibold">Ngày vào làm <span className="text-danger">*</span></label>
             <input
               className="form-control"
@@ -206,12 +149,77 @@ const NhanVienUpdate = () => {
               readOnly={chiSuaHoSoMinh}
             />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-3">
             <label className="form-label fw-semibold">Trạng thái</label>
             <input
               className="form-control"
               value={chiTiet.Trang_Thai === 1 ? "Đang làm" : "Nghỉ việc"}
               disabled
+            />
+          </div>
+        </div>
+        <div className="muc-ten">Hồ sơ cá nhân</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Họ tên <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              name="ho_Ten"
+              defaultValue={chiTiet.Ho_Ten}
+              required
+            />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Giới tính <span className="text-danger">*</span></label>
+            <select
+              className="form-select"
+              name="gioi_Tinh"
+              defaultValue={chiTiet.Gioi_Tinh}
+              required
+            >
+              <option value="1">Nam</option>
+              <option value="0">Nữ</option>
+            </select>
+          </div>
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Ngày sinh <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              type="date"
+              name="ngay_Sinh"
+              defaultValue={doiNgay(chiTiet.Ngay_Sinh)}
+              required
+            />
+          </div>
+        </div>
+        <div className="muc-ten">Thông tin liên hệ</div>
+        <div className="row g-3">
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Số điện thoại <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              name="sdt_NhanVien"
+              defaultValue={chiTiet.SDT_NhanVien}
+              required
+            />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Email <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              type="email"
+              name="email_NhanVien"
+              defaultValue={chiTiet.Email_NhanVien}
+              required
+            />
+          </div>
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Địa chỉ <span className="text-danger">*</span></label>
+            <input
+              className="form-control"
+              name="dia_Chi"
+              defaultValue={chiTiet.Dia_Chi}
+              required
             />
           </div>
         </div>

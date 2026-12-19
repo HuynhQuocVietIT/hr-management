@@ -1,0 +1,66 @@
+/* Cập nhật công ty (file đi kèm CongTyUpdate.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.CongTyUpdate {
+  --accent: var(--hr-primary);
+  --accent-50: var(--hr-primary-50);
+  --accent-100: var(--hr-primary-100);
+}
+
+/* Thẻ biểu mẫu: viền trên theo màu nhấn, tiêu đề chuyển màu từ navy sang màu nhấn */
+.app-content .CongTyUpdate.card {
+  border-top: 4px solid var(--accent) !important;
+}
+
+.app-content .CongTyUpdate .card-header.bg-primary {
+  background: linear-gradient(120deg, var(--hr-navy-900) 0%, var(--accent) 100%) !important;
+}
+
+.CongTyUpdate .card-body {
+  padding: 1.75rem 2rem;
+}
+
+/* Dấu * bắt buộc rõ hơn */
+.CongTyUpdate .text-danger {
+  font-weight: 700;
+}
+
+/* Ô nhập lấy màu nhấn khi đang chọn */
+.CongTyUpdate .form-control:focus,
+.CongTyUpdate .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.22rem rgba(15, 23, 42, 0.07), 0 0 0 1px var(--accent);
+}
+
+/* Chân biểu mẫu: nút cách đều, nền nhạt */
+.CongTyUpdate .card-footer {
+  padding: 1rem 2rem !important;
+}
+
+/* Trường không được sửa (ID, mã, công ty...): nét đứt, nền xám để phân biệt với ô sửa được */
+.CongTyUpdate .form-control:disabled,
+.CongTyUpdate .form-select:disabled {
+  border-style: dashed;
+  background: #f4f6fa;
+  color: var(--hr-text-500);
+  cursor: not-allowed;
+}
+
+/* Tiêu đề từng mục: vạch màu nhấn phía trước, cùng kiểu với các trang chi tiết */
+.CongTyUpdate .cu-muc-ten {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.9rem;
+  font-family: var(--hr-font-head);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hr-text-900);
+}
+.CongTyUpdate .cu-muc-ten::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  margin-right: 0.6rem;
+  border-radius: 3px;
+  background: var(--accent);
+}

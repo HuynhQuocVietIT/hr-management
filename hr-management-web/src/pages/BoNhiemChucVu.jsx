@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
+import "./BoNhiemChucVu.css";
 const BoNhiemChucVu = () => {
   // inputID_CongTy,
   // inputID_PhongBan,
@@ -134,160 +135,290 @@ const BoNhiemChucVu = () => {
         inputNgay_BatDau: Ngay_BatDau,
         inputNgay_KetThuc: Ngay_KetThuc, // "" = vô thời hạn
       }),
-    }).then(async (response) => {
-      const res = await response.json();
-      // Hiện thông báo của API (thành công hoặc lý do bị từ chối)
-      alert(res.Noi_DungCanhBao ?? res.message);
-      // Thành công mới về danh sách, bị từ chối thì ở lại để sửa
-      if (response.ok) navigate(trangQuayLai);
-    });
+    })
+      .then((response) => {
+        // Thông báo của API đã hiện trên màn hình (goiApi)
+        // Thành công mới về danh sách, bị từ chối thì ở lại để sửa
+        if (response.ok) navigate(trangQuayLai);
+      })
+      .catch(() => {});
   }
+
+  // Nhân viên đang chọn + chức vụ chính đang đảm nhiệm để hiện ở thẻ thông tin
+  const nhanVienChon = nhanVien.find(
+    (nv) => String(nv.ID_NhanVien) === String(idNhanVien),
+  );
+  const chucVuHienTai =
+    chucVuCuaNhanVien.find((cv) => cv.La_Chinh === 1 && cv.Tinh_Trang === 1) ??
+    chucVuCuaNhanVien.find((cv) => cv.Tinh_Trang === 1);
+  // Chữ cái đầu của tên làm ảnh đại diện
+  const chuDau = nhanVienChon
+    ? nhanVienChon.Ho_Ten.trim().split(" ").pop().charAt(0).toUpperCase()
+    : "";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="card border-0 shadow-sm mx-auto"
-      style={{ maxWidth: 900 }}
+      className="card border-0 shadow-sm BoNhiemChucVu"
     >
-      <div className="card-header bg-primary text-white py-3">
-        <h5 className="mb-0">
-          <i className="bi bi-person-check me-2"></i>
-          Bổ nhiệm chức vụ
-        </h5>
-      </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Nhân viên <span className="text-danger">*</span></label>
-            <select
-              className="form-select"
-              value={idNhanVien}
-              onChange={(e) => xemChucVuNhanVien(e.target.value)}
-              required
-            >
-              <option value="">-- Chọn nhân viên --</option>
-              {nhanVien.map((itemnhanvien) => (
-                <option
-                  key={itemnhanvien.ID_NhanVien}
-                  value={itemnhanvien.ID_NhanVien}
-                >
-                  {itemnhanvien.Ma_NhanVien} - {itemnhanvien.Ho_Ten}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="col-12">
-            <label className="form-label fw-semibold">Chức vụ hiện có</label>
-            {chucVuCuaNhanVien.length === 0 && (
-              <div className="text-muted">Chưa có</div>
-            )}
-            {chucVuCuaNhanVien.map((item) => (
-              <div key={item.ID_NhanVien_ChucVu}>
-                {item.La_Chinh === 1 ? "Chính" : "Kiêm nhiệm"}: {item.Ten_ChucVu}{" "}
-                - {item.Ten_PhongBan} - {item.Ten_CongTy} (
-                {doiNgay(item.Ngay_BatDau)} đến{" "}
-                {item.Ngay_KetThuc ? doiNgay(item.Ngay_KetThuc) : "Vô thời hạn"})
-                {item.Tinh_Trang === 1 ? " - Đang đảm nhiệm" : ""}
-                {item.Tinh_Trang === 2 ? " - Chờ nhận chức" : ""}
-                {item.Tinh_Trang === 0 ? " - Hết hiệu lực" : ""}
-              </div>
-            ))}
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Công ty <span className="text-danger">*</span></label>
-            <select
-              className="form-select"
-              name="id_CongTy"
-              value={idCongTy}
-              onChange={(e) => {
-                setIdCongTy(e.target.value);
-                // Đổi công ty thì chọn lại phòng ban
-                setIdPhongBan("");
-              }}
-              required
-            >
-              <option value="">-- Chọn công ty --</option>
-              {congTy.map((itemcongty) => (
-                <option key={itemcongty.ID_CongTy} value={itemcongty.ID_CongTy}>
-                  {itemcongty.Ten_CongTy}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Phòng ban <span className="text-danger">*</span></label>
-            <select
-              className="form-select"
-              name="id_PhongBan"
-              value={idPhongBan}
-              onChange={(e) => setIdPhongBan(e.target.value)}
-              disabled={idCongTy === ""}
-              required
-            >
-              <option value="">-- Chọn phòng ban --</option>
-              {phongBanTheoCongTy.map((itemphongban) => (
-                <option
-                  key={itemphongban.ID_PhongBan}
-                  value={itemphongban.ID_PhongBan}
-                >
-                  {itemphongban.Ten_PhongBan}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Chức vụ <span className="text-danger">*</span></label>
-            {/* key={idPhongBan}: đổi phòng ban thì chức vụ đã chọn bị xóa */}
-            <select
-              key={idPhongBan}
-              className="form-select"
-              name="id_ChucVu"
-              disabled={idPhongBan === ""}
-              required
-            >
-              <option value="">-- Chọn chức vụ --</option>
-              {chucVuTheoPhongBan.map((itemchucvu) => (
-                <option key={itemchucvu.ID_ChucVu} value={itemchucvu.ID_ChucVu}>
-                  {itemchucvu.Ten_ChucVu}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Loại <span className="text-danger">*</span></label>
-            <select className="form-select" name="la_Chinh" required>
-              <option value="1">Chức vụ chính</option>
-              <option value="0">Kiêm nhiệm</option>
-            </select>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Ngày bắt đầu <span className="text-danger">*</span></label>
-            <input
-              className="form-control"
-              type="date"
-              name="ngay_BatDau"
-              required
-            />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Ngày kết thúc</label>
-            <input className="form-control" type="date" name="ngay_KetThuc" />
+      <div className="card-body">
+        {/* ===== TIÊU ĐỀ ===== */}
+        <div className="bn-tieude">
+          <span className="bn-tieude-icon">
+            <i className="bi bi-person-check"></i>
+          </span>
+          <div>
+            <h4 className="bn-tieude-ten">Bổ nhiệm chức vụ</h4>
+            <p className="bn-tieude-mota">
+              Thiết lập chức vụ và thời gian công tác của nhân viên
+            </p>
           </div>
         </div>
+
+        {/* ===== 01. NHÂN VIÊN ===== */}
+        <section className="bn-muc">
+          <h6 className="bn-muc-ten">
+            <i className="bi bi-person"></i>01. Thông tin nhân viên
+          </h6>
+          <label className="form-label">
+            Nhân viên <span className="bn-sao">*</span>
+          </label>
+          <select
+            className="form-select"
+            value={idNhanVien}
+            onChange={(e) => xemChucVuNhanVien(e.target.value)}
+            required
+          >
+            <option value="">Tìm và chọn nhân viên</option>
+            {nhanVien.map((itemnhanvien) => (
+              <option
+                key={itemnhanvien.ID_NhanVien}
+                value={itemnhanvien.ID_NhanVien}
+              >
+                {itemnhanvien.Ma_NhanVien} - {itemnhanvien.Ho_Ten}
+              </option>
+            ))}
+          </select>
+
+          {/* Thẻ thông tin: trống khi chưa chọn, đầy đủ khi đã chọn */}
+          <div className={"bn-the" + (nhanVienChon ? " bn-the-co" : "")}>
+            <div className="bn-the-dau">
+              <span className="bn-the-anh">
+                {nhanVienChon ? chuDau : <i className="bi bi-person"></i>}
+              </span>
+              <div>
+                <div className="bn-the-ten">
+                  {nhanVienChon ? nhanVienChon.Ho_Ten : "Chưa chọn nhân viên"}
+                </div>
+                <div className="bn-the-phu">
+                  {nhanVienChon
+                    ? "Mã nhân viên: " + nhanVienChon.Ma_NhanVien
+                    : "Thông tin sẽ hiển thị sau khi chọn"}
+                </div>
+              </div>
+            </div>
+            <div className="bn-the-luoi">
+              <div>
+                <span className="bn-the-nhan">Công ty hiện tại</span>
+                <span className="bn-the-giatri">
+                  {chucVuHienTai?.Ten_CongTy ?? "—"}
+                </span>
+              </div>
+              <div>
+                <span className="bn-the-nhan">Phòng ban hiện tại</span>
+                <span className="bn-the-giatri">
+                  {chucVuHienTai?.Ten_PhongBan ?? "—"}
+                </span>
+              </div>
+              <div>
+                <span className="bn-the-nhan">Chức vụ hiện tại</span>
+                <span className="bn-the-giatri">
+                  {chucVuHienTai?.Ten_ChucVu ?? "—"}
+                </span>
+              </div>
+            </div>
+            {/* Mọi chức vụ nhân viên đang có, để tránh bổ nhiệm trùng */}
+            {chucVuCuaNhanVien.length > 0 && (
+              <ul className="bn-the-ds">
+                {chucVuCuaNhanVien.map((item) => (
+                  <li key={item.ID_NhanVien_ChucVu}>
+                    <span
+                      className={
+                        "bn-nhan " +
+                        (item.Tinh_Trang === 1
+                          ? "bn-nhan-xanh"
+                          : item.Tinh_Trang === 2
+                            ? "bn-nhan-vang"
+                            : "bn-nhan-do")
+                      }
+                    >
+                      {item.Tinh_Trang === 1 ? "Đang đảm nhiệm" : ""}
+                      {item.Tinh_Trang === 2 ? "Chờ nhận chức" : ""}
+                      {item.Tinh_Trang === 0 ? "Hết hiệu lực" : ""}
+                    </span>
+                    <span>
+                      <strong>
+                        {item.La_Chinh === 1 ? "Chính" : "Kiêm nhiệm"}:{" "}
+                        {item.Ten_ChucVu}
+                      </strong>{" "}
+                      - {item.Ten_PhongBan} - {item.Ten_CongTy} (
+                      {doiNgay(item.Ngay_BatDau)} đến{" "}
+                      {item.Ngay_KetThuc
+                        ? doiNgay(item.Ngay_KetThuc)
+                        : "Vô thời hạn"}
+                      )
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* ===== 02. THÔNG TIN BỔ NHIỆM ===== */}
+        <section className="bn-muc">
+          <h6 className="bn-muc-ten">
+            <i className="bi bi-briefcase"></i>02. Thông tin bổ nhiệm
+          </h6>
+          <div className="row g-3">
+            <div className="col-md-4">
+              <label className="form-label">
+                Công ty <span className="bn-sao">*</span>
+              </label>
+              <select
+                className="form-select"
+                name="id_CongTy"
+                value={idCongTy}
+                onChange={(e) => {
+                  setIdCongTy(e.target.value);
+                  // Đổi công ty thì chọn lại phòng ban
+                  setIdPhongBan("");
+                }}
+                required
+              >
+                <option value="">Chọn công ty</option>
+                {congTy.map((itemcongty) => (
+                  <option key={itemcongty.ID_CongTy} value={itemcongty.ID_CongTy}>
+                    {itemcongty.Ten_CongTy}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-4">
+              <label className="form-label">
+                Phòng ban <span className="bn-sao">*</span>
+              </label>
+              <select
+                className="form-select"
+                name="id_PhongBan"
+                value={idPhongBan}
+                onChange={(e) => setIdPhongBan(e.target.value)}
+                disabled={idCongTy === ""}
+                required
+              >
+                <option value="">Chọn phòng ban</option>
+                {phongBanTheoCongTy.map((itemphongban) => (
+                  <option
+                    key={itemphongban.ID_PhongBan}
+                    value={itemphongban.ID_PhongBan}
+                  >
+                    {itemphongban.Ten_PhongBan}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-md-4">
+              <label className="form-label">
+                Chức vụ bổ nhiệm <span className="bn-sao">*</span>
+              </label>
+              {/* key={idPhongBan}: đổi phòng ban thì chức vụ đã chọn bị xóa */}
+              <select
+                key={idPhongBan}
+                className="form-select"
+                name="id_ChucVu"
+                disabled={idPhongBan === ""}
+                required
+              >
+                <option value="">Chọn chức vụ</option>
+                {chucVuTheoPhongBan.map((itemchucvu) => (
+                  <option key={itemchucvu.ID_ChucVu} value={itemchucvu.ID_ChucVu}>
+                    {itemchucvu.Ten_ChucVu}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-12">
+              <label className="form-label">
+                Loại chức vụ <span className="bn-sao">*</span>
+              </label>
+              <div className="bn-loai">
+                <label className="bn-loai-the">
+                  <input type="radio" name="la_Chinh" value="1" defaultChecked />
+                  <span className="bn-loai-noidung">
+                    <span className="bn-loai-ten">
+                      <i className="bi bi-briefcase"></i>Chức vụ chính
+                    </span>
+                    <span className="bn-loai-mota">Chức vụ công tác chính</span>
+                  </span>
+                </label>
+                <label className="bn-loai-the">
+                  <input type="radio" name="la_Chinh" value="0" />
+                  <span className="bn-loai-noidung">
+                    <span className="bn-loai-ten">
+                      <i className="bi bi-layers"></i>Chức vụ kiêm nhiệm
+                    </span>
+                    <span className="bn-loai-mota">Đảm nhiệm thêm chức vụ</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== 03. THỜI GIAN HIỆU LỰC ===== */}
+        <section className="bn-muc">
+          <h6 className="bn-muc-ten">
+            <i className="bi bi-calendar-event"></i>03. Thời gian hiệu lực
+          </h6>
+          <div className="row g-3">
+            <div className="col-md-6">
+              <label className="form-label">
+                Ngày bắt đầu <span className="bn-sao">*</span>
+              </label>
+              <input
+                className="form-control"
+                type="date"
+                name="ngay_BatDau"
+                required
+              />
+            </div>
+            <div className="col-md-6">
+              <label className="form-label">Ngày kết thúc</label>
+              <input className="form-control" type="date" name="ngay_KetThuc" />
+              <div className="bn-goiy">Để trống nếu không xác định thời hạn.</div>
+            </div>
+          </div>
+        </section>
       </div>
-      <div className="card-footer d-flex justify-content-end gap-2 py-3">
-        <button
-          className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
-          type="button"
-          onClick={() => navigate(trangQuayLai)}
-        >
-          <i className="bi bi-arrow-left me-1"></i>
-          Quay lại
-        </button>
-        <button className="btn rounded-pill text-nowrap btn-primary px-4" type="submit">
-          <i className="bi bi-person-plus me-1"></i>
-          Bổ nhiệm
-        </button>
+
+      {/* ===== CHÂN TRANG ===== */}
+      <div className="card-footer bn-chan">
+        <span className="bn-batbuoc">
+          <span className="bn-sao">*</span> Thông tin bắt buộc
+        </span>
+        <div className="d-flex gap-2">
+          <button
+            className="btn rounded-pill text-nowrap btn-outline-secondary px-4"
+            type="button"
+            onClick={() => navigate(trangQuayLai)}
+          >
+            Hủy bỏ
+          </button>
+          <button className="btn rounded-pill text-nowrap btn-primary px-4" type="submit">
+            <i className="bi bi-check-lg me-1"></i>
+            Xác nhận bổ nhiệm
+          </button>
+        </div>
       </div>
     </form>
   );

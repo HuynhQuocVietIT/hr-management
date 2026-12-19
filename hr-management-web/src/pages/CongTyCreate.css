@@ -1,0 +1,44 @@
+/* Thêm công ty (file đi kèm CongTyCreate.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.CongTyCreate {
+  --accent: var(--hr-primary);
+  --accent-50: var(--hr-primary-50);
+  --accent-100: var(--hr-primary-100);
+}
+
+/* Thẻ biểu mẫu: viền trên theo màu nhấn, tiêu đề chuyển màu từ navy sang màu nhấn */
+.app-content .CongTyCreate.card {
+  border-top: 4px solid var(--accent) !important;
+}
+
+.app-content .CongTyCreate .card-header.bg-primary {
+  background: linear-gradient(120deg, var(--hr-navy-900) 0%, var(--accent) 100%) !important;
+}
+
+.CongTyCreate .card-body {
+  padding: 1.75rem 2rem;
+}
+
+/* Dấu * bắt buộc rõ hơn */
+.CongTyCreate .text-danger {
+  font-weight: 700;
+}
+
+/* Ô nhập lấy màu nhấn khi đang chọn */
+.CongTyCreate .form-control:focus,
+.CongTyCreate .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.22rem rgba(15, 23, 42, 0.07), 0 0 0 1px var(--accent);
+}
+
+/* Chân biểu mẫu: nút cách đều, nền nhạt */
+.CongTyCreate .card-footer {
+  padding: 1rem 2rem !important;
+}
+
+/* Biểu mẫu thêm mới: ô chọn và ô nhập cùng chiều cao cho thẳng hàng */
+.CongTyCreate .form-control,
+.CongTyCreate .form-select {
+  min-height: 42px;
+}

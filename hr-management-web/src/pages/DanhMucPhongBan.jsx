@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { coQuyen } from "../quyen";
 import goiApi from "../api";
+import "./DanhMucPhongBan.css";
 export default function DanhMucPhongBan() {
   const navigate = useNavigate();
   const { quyen } = useOutletContext();
@@ -40,10 +41,11 @@ export default function DanhMucPhongBan() {
       }),
     }).finally(() => {
       loadDanhMucPhongBan();
-    });
+    })
+      .catch(() => {});
   };
   return (
-    <div>
+    <div className="DanhMucPhongBan">
       <div className="card border-0 shadow-sm">
         <div className="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <h5 className="mb-0">
@@ -68,7 +70,7 @@ export default function DanhMucPhongBan() {
             <thead className="text-center align-middle">
               {/* Dòng 1: tên nhóm. colSpan gộp cột, rowSpan gộp dòng */}
               <tr>
-                <th colSpan={6} className="table-primary border border-secondary-subtle">
+                <th colSpan={4} className="table-primary border border-secondary-subtle">
                   Thông tin phòng ban
                 </th>
                 <th className="table-success border border-secondary-subtle">
@@ -84,11 +86,9 @@ export default function DanhMucPhongBan() {
               {/* Dòng 2: các cột trong từng nhóm */}
               <tr>
                 <th className="table-primary border border-secondary-subtle">STT</th>
-                <th className="table-primary border border-secondary-subtle">ID</th>
                 <th className="table-primary border border-secondary-subtle">Mã phòng ban</th>
                 <th className="table-primary border border-secondary-subtle">Tên phòng ban</th>
                 <th className="table-primary border border-secondary-subtle">Công ty</th>
-                <th className="table-primary border border-secondary-subtle">Phòng ban cha</th>
                 <th className="table-success border border-secondary-subtle">Email</th>
                 <th className="table-info border border-secondary-subtle">Ngày thành lập</th>
                 <th className="table-warning border border-secondary-subtle">Trạng thái</th>
@@ -99,7 +99,6 @@ export default function DanhMucPhongBan() {
               {phongBan?.map((itemphongban, index) => (
                 <tr key={index}>
                   <td>{index + 1}</td>
-                  <td>{itemphongban.ID_PhongBan}</td>
                   <td>{itemphongban.Ma_PhongBan}</td>
                   <td>{itemphongban.Ten_PhongBan}</td>
                   <td>
@@ -107,20 +106,13 @@ export default function DanhMucPhongBan() {
                       ct.ID_CongTy === itemphongban.ID_CongTy ? ct.Ten_CongTy : "",
                     )}
                   </td>
-                  <td>
-                      {phongBan.map((cha) =>
-                        cha.ID_PhongBan === itemphongban.ID_PhongBanCha
-                          ? cha.Ten_PhongBan
-                          : "",
-                      )}
-                    </td>
                   <td>{itemphongban.Email_PhongBan}</td>
                   <td>{itemphongban.Ngay_ThanhLap &&
                   new Date(itemphongban.Ngay_ThanhLap).toLocaleDateString("en-GB", {
                     timeZone: "Asia/Ho_Chi_Minh",
                   })}</td>
                   <td>
-                    <span className={itemphongban.Trang_Thai === 1 ? "badge text-bg-success" : "badge text-bg-secondary"}>
+                    <span className={itemphongban.Trang_Thai === 1 ? "badge text-bg-success" : "badge text-bg-danger"}>
                   {itemphongban.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"}
                 </span>
                   </td>
@@ -128,7 +120,10 @@ export default function DanhMucPhongBan() {
                     <div style={{ display: "flex", gap: "8px" }}>
                       {coQuyen(quyen, "DEPT_STATUS") && (
                         <select
-                          className="form-select form-select-sm w-auto rounded-pill"
+                          className={
+                            "form-select form-select-sm w-auto rounded-pill " +
+                            (itemphongban.Trang_Thai === 1 ? "tt-hoatdong" : "tt-ngung")
+                          }
                           name="trangThai"
                           value={itemphongban.Trang_Thai}
                           onChange={(e) => {

@@ -21,6 +21,7 @@ import CanQuyen from "./components/CanQuyen";
 import ChiTietCongTy from "./pages/ChiTietCongTy";
 import ChiTietPhongBan from "./pages/ChiTietPhongBan";
 import ChiTietChucVu from "./pages/ChiTietChucVu";
+import DoiMatKhau from "./components/DoiMatKhau";
 function App() {
   return (
     // App.jsx
@@ -115,6 +116,8 @@ function App() {
 
         <Route path="/ChiTietNhanVien/:id" element={<ChiTietNhanVien />} />
         <Route path="/NhanVienChucVu" element={<NhanVienChucVu />} />
+        {/* Ai đã đăng nhập cũng đổi được mật khẩu của chính mình, không cần quyền riêng */}
+        <Route path="/DoiMatKhau" element={<DoiMatKhau />} />
       </Route>
       <Route path="/Login" element={<Login />} />
     </Routes>

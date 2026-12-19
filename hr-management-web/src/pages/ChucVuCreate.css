@@ -1,0 +1,44 @@
+/* Thêm chức vụ (file đi kèm ChucVuCreate.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.ChucVuCreate {
+  --accent: var(--hr-violet);
+  --accent-50: var(--hr-violet-50);
+  --accent-100: #d8d0f4;
+}
+
+/* Thẻ biểu mẫu: viền trên theo màu nhấn, tiêu đề chuyển màu từ navy sang màu nhấn */
+.app-content .ChucVuCreate.card {
+  border-top: 4px solid var(--accent) !important;
+}
+
+.app-content .ChucVuCreate .card-header.bg-primary {
+  background: linear-gradient(120deg, var(--hr-navy-900) 0%, var(--accent) 100%) !important;
+}
+
+.ChucVuCreate .card-body {
+  padding: 1.75rem 2rem;
+}
+
+/* Dấu * bắt buộc rõ hơn */
+.ChucVuCreate .text-danger {
+  font-weight: 700;
+}
+
+/* Ô nhập lấy màu nhấn khi đang chọn */
+.ChucVuCreate .form-control:focus,
+.ChucVuCreate .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.22rem rgba(15, 23, 42, 0.07), 0 0 0 1px var(--accent);
+}
+
+/* Chân biểu mẫu: nút cách đều, nền nhạt */
+.ChucVuCreate .card-footer {
+  padding: 1rem 2rem !important;
+}
+
+/* Biểu mẫu thêm mới: ô chọn và ô nhập cùng chiều cao cho thẳng hàng */
+.ChucVuCreate .form-control,
+.ChucVuCreate .form-select {
+  min-height: 42px;
+}

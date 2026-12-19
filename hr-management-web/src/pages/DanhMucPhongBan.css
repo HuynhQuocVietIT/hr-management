@@ -1,0 +1,138 @@
+/* Danh sách phòng ban (file đi kèm DanhMucPhongBan.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.DanhMucPhongBan {
+  --accent: var(--hr-teal);
+  --accent-50: var(--hr-teal-50);
+  --accent-100: #bfe6df;
+}
+
+/* Biểu tượng tiêu đề thẻ lấy màu nhấn của trang */
+.DanhMucPhongBan .card-header h5 > .bi:first-child {
+  background: var(--accent-50);
+  color: var(--accent) !important;
+}
+
+/* ==========================================================================
+   Tiêu đề bảng chia 4 nhóm, mỗi nhóm một sắc riêng (cùng tông thương hiệu):
+   - Thông tin phòng ban (xanh dương): STT, Mã, Tên, Công ty
+   - Thông tin liên hệ (xanh ngọc): Email
+   - Thời gian (tím): Ngày thành lập
+   - Trạng thái và thao tác (hổ phách): Trạng thái, Thao tác
+   ========================================================================== */
+.DanhMucPhongBan .table thead th.table-primary {
+  --nhom-dam: #1f4aa8;
+  --nhom-nen: #e8effc;
+  --nhom-nhat: #f5f8fe;
+  --nhom-vach: #2f6bd7;
+}
+
+.DanhMucPhongBan .table thead th.table-success {
+  --nhom-dam: #0b7a6a;
+  --nhom-nen: #e3f5f0;
+  --nhom-nhat: #f2fbf8;
+  --nhom-vach: #14a38f;
+}
+
+.DanhMucPhongBan .table thead th.table-info {
+  --nhom-dam: #5a40b8;
+  --nhom-nen: #eee9fb;
+  --nhom-nhat: #f7f5fd;
+  --nhom-vach: #7c5fe0;
+}
+
+.DanhMucPhongBan .table thead th.table-warning {
+  --nhom-dam: #8a5606;
+  --nhom-nen: #fcf0d9;
+  --nhom-nhat: #fefaf0;
+  --nhom-vach: #e09a1f;
+}
+
+/* Dòng 1 (tên nhóm): nền đậm hơn, chữ đậm cùng tông, vạch màu trên đầu */
+.DanhMucPhongBan .table thead tr:first-child th {
+  --bs-table-bg: var(--nhom-nen);
+  --bs-table-color: var(--nhom-dam);
+  padding-top: 0.8rem;
+  padding-bottom: 0.7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  border-top: 3px solid var(--nhom-vach) !important;
+  border-bottom: 0 !important;
+}
+
+/* Dòng 2 (tên cột): nền nhạt, chữ xám, đường kẻ dưới cùng sắc với nhóm */
+.DanhMucPhongBan .table thead tr:nth-child(2) th {
+  --bs-table-bg: var(--nhom-nhat);
+  --bs-table-color: var(--hr-text-500);
+  font-size: 0.7rem;
+  border-bottom: 2px solid var(--nhom-nen) !important;
+}
+
+/* Khe trắng mảnh giữa các nhóm: dòng 1 là mọi ô, dòng 2 là ô đầu mỗi nhóm (cột 5, 6, 7) */
+.DanhMucPhongBan .table thead tr:first-child th + th,
+.DanhMucPhongBan .table thead tr:nth-child(2) th:nth-child(5),
+.DanhMucPhongBan .table thead tr:nth-child(2) th:nth-child(6),
+.DanhMucPhongBan .table thead tr:nth-child(2) th:nth-child(7) {
+  border-left: 3px solid #fff !important;
+}
+
+/* Bảng đủ rộng để cuộn ngang thay vì bị bóp chữ */
+.DanhMucPhongBan .table {
+  min-width: 980px;
+  --bs-table-hover-bg: var(--accent-50);
+}
+
+/* Cột 1 (STT): chữ phụ, số căn giữa */
+.DanhMucPhongBan tbody td:nth-child(1) {
+  width: 56px;
+  text-align: center;
+  color: var(--hr-text-400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cột 2: mã, đậm và theo màu nhấn */
+.DanhMucPhongBan tbody td:nth-child(2) {
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cột 3: tên, nổi bật hơn các cột còn lại */
+.DanhMucPhongBan tbody td:nth-child(3) {
+  min-width: 190px;
+  font-weight: 600;
+  color: var(--hr-text-900);
+}
+
+/* Cột 4: công ty, không xuống dòng */
+.DanhMucPhongBan tbody td:nth-child(4) {
+  white-space: nowrap;
+}
+
+/* Cột 5: email dài, cắt bớt bằng dấu ... */
+.DanhMucPhongBan tbody td:nth-child(5) {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cột 6, 7: ngày và trạng thái, căn giữa */
+.DanhMucPhongBan tbody td:nth-child(6),
+.DanhMucPhongBan tbody td:nth-child(7) {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Hộp chọn trạng thái dạng viên thuốc: đủ rộng để đọc chữ */
+.DanhMucPhongBan .form-select-sm.rounded-pill {
+  min-width: 150px;
+}
+
+/* Đường kẻ dọc mảnh ở đầu mỗi nhóm (cột 5, 6, 7) để thân bảng khớp với tiêu đề nhóm */
+.DanhMucPhongBan tbody td:nth-child(5),
+.DanhMucPhongBan tbody td:nth-child(6),
+.DanhMucPhongBan tbody td:nth-child(7) {
+  border-left: 1px solid var(--hr-line-soft);
+}

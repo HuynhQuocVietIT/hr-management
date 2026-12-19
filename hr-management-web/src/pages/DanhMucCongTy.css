@@ -1,0 +1,139 @@
+/* Danh sách công ty (file đi kèm DanhMucCongTy.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, hàng đang trỏ chuột */
+.DanhMucCongTy {
+  --accent: var(--hr-primary);
+  --accent-50: var(--hr-primary-50);
+  --accent-100: var(--hr-primary-100);
+}
+
+/* Biểu tượng tiêu đề thẻ lấy màu nhấn của trang */
+.DanhMucCongTy .card-header h5 > .bi:first-child {
+  background: var(--accent-50);
+  color: var(--accent) !important;
+}
+
+/* ==========================================================================
+   Tiêu đề bảng chia 4 nhóm, mỗi nhóm một sắc riêng (cùng tông thương hiệu):
+   - Thông tin công ty (xanh dương): STT, Mã, Tên
+   - Thông tin liên hệ (xanh ngọc): Địa điểm
+   - Thời gian (tím): Ngày thành lập
+   - Trạng thái và thao tác (hổ phách): Trạng thái, Thao tác
+   ========================================================================== */
+.DanhMucCongTy .table thead th.table-primary {
+  --nhom-dam: #1f4aa8;
+  --nhom-nen: #e8effc;
+  --nhom-nhat: #f5f8fe;
+  --nhom-vach: #2f6bd7;
+}
+
+.DanhMucCongTy .table thead th.table-success {
+  --nhom-dam: #0b7a6a;
+  --nhom-nen: #e3f5f0;
+  --nhom-nhat: #f2fbf8;
+  --nhom-vach: #14a38f;
+}
+
+.DanhMucCongTy .table thead th.table-info {
+  --nhom-dam: #5a40b8;
+  --nhom-nen: #eee9fb;
+  --nhom-nhat: #f7f5fd;
+  --nhom-vach: #7c5fe0;
+}
+
+.DanhMucCongTy .table thead th.table-warning {
+  --nhom-dam: #8a5606;
+  --nhom-nen: #fcf0d9;
+  --nhom-nhat: #fefaf0;
+  --nhom-vach: #e09a1f;
+}
+
+/* Dòng 1 (tên nhóm): nền đậm hơn, chữ đậm cùng tông, vạch màu trên đầu */
+.DanhMucCongTy .table thead tr:first-child th {
+  --bs-table-bg: var(--nhom-nen);
+  --bs-table-color: var(--nhom-dam);
+  padding-top: 0.8rem;
+  padding-bottom: 0.7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  border-top: 3px solid var(--nhom-vach) !important;
+  border-bottom: 0 !important;
+}
+
+/* Dòng 2 (tên cột): nền nhạt, chữ xám, đường kẻ dưới cùng sắc với nhóm */
+.DanhMucCongTy .table thead tr:nth-child(2) th {
+  --bs-table-bg: var(--nhom-nhat);
+  --bs-table-color: var(--hr-text-500);
+  font-size: 0.7rem;
+  border-bottom: 2px solid var(--nhom-nen) !important;
+}
+
+/* Khe trắng mảnh giữa các nhóm: dòng 1 là mọi ô, dòng 2 là ô đầu mỗi nhóm (cột 4, 5, 6) */
+.DanhMucCongTy .table thead tr:first-child th + th,
+.DanhMucCongTy .table thead tr:nth-child(2) th:nth-child(4),
+.DanhMucCongTy .table thead tr:nth-child(2) th:nth-child(5),
+.DanhMucCongTy .table thead tr:nth-child(2) th:nth-child(6) {
+  border-left: 3px solid #fff !important;
+}
+
+/* ===== Phần thân bảng: 7 cột ===== */
+.DanhMucCongTy .table {
+  min-width: 860px;
+  --bs-table-hover-bg: var(--accent-50);
+}
+
+/* Cột 1 (STT): chữ phụ, số căn giữa, thẳng hàng */
+.DanhMucCongTy tbody td:nth-child(1) {
+  width: 56px;
+  text-align: center;
+  color: var(--hr-text-400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cột 2 (Mã công ty): đậm và theo màu nhấn */
+.DanhMucCongTy tbody td:nth-child(2) {
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cột 3 (Tên công ty): nổi bật hơn các cột còn lại */
+.DanhMucCongTy tbody td:nth-child(3) {
+  min-width: 190px;
+  font-weight: 600;
+  color: var(--hr-text-900);
+}
+
+/* Cột 4 (Địa điểm): cắt bớt nếu quá dài */
+.DanhMucCongTy tbody td:nth-child(4) {
+  min-width: 140px;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cột 5 (Ngày thành lập), cột 6 (Trạng thái): căn giữa, không xuống dòng */
+.DanhMucCongTy tbody td:nth-child(5),
+.DanhMucCongTy tbody td:nth-child(6) {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Cột 7 (Thao tác): các nút nằm cùng một hàng */
+.DanhMucCongTy tbody td:nth-child(7) {
+  white-space: nowrap;
+}
+
+/* Đường kẻ dọc mảnh ở đầu mỗi nhóm (cột 4, 5, 6) để thân bảng khớp với tiêu đề nhóm */
+.DanhMucCongTy tbody td:nth-child(4),
+.DanhMucCongTy tbody td:nth-child(5),
+.DanhMucCongTy tbody td:nth-child(6) {
+  border-left: 1px solid var(--hr-line-soft);
+}
+
+/* Hộp chọn trạng thái dạng viên thuốc: đủ rộng để đọc chữ */
+.DanhMucCongTy .form-select-sm.rounded-pill {
+  min-width: 150px;
+}

@@ -1,0 +1,47 @@
+/* Cập nhật chức vụ (file đi kèm ChucVuUpdate.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.ChucVuUpdate {
+  --accent: var(--hr-violet);
+  --accent-50: var(--hr-violet-50);
+  --accent-100: #d8d0f4;
+}
+
+/* Thẻ biểu mẫu: viền trên theo màu nhấn, tiêu đề chuyển màu từ navy sang màu nhấn */
+.app-content .ChucVuUpdate.card {
+  border-top: 4px solid var(--accent) !important;
+}
+
+.app-content .ChucVuUpdate .card-header.bg-primary {
+  background: linear-gradient(120deg, var(--hr-navy-900) 0%, var(--accent) 100%) !important;
+}
+
+.ChucVuUpdate .card-body {
+  padding: 1.75rem 2rem;
+}
+
+/* Dấu * bắt buộc rõ hơn */
+.ChucVuUpdate .text-danger {
+  font-weight: 700;
+}
+
+/* Ô nhập lấy màu nhấn khi đang chọn */
+.ChucVuUpdate .form-control:focus,
+.ChucVuUpdate .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.22rem rgba(15, 23, 42, 0.07), 0 0 0 1px var(--accent);
+}
+
+/* Chân biểu mẫu: nút cách đều, nền nhạt */
+.ChucVuUpdate .card-footer {
+  padding: 1rem 2rem !important;
+}
+
+/* Trường không được sửa (ID, mã, công ty...): nét đứt, nền xám để phân biệt với ô sửa được */
+.ChucVuUpdate .form-control:disabled,
+.ChucVuUpdate .form-select:disabled {
+  border-style: dashed;
+  background: #f4f6fa;
+  color: var(--hr-text-500);
+  cursor: not-allowed;
+}

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import goiApi from "../api";
+import "./ChucVuUpdate.css";
 const ChucVuUpdate = () => {
   // inputTen_ChucVu,
   // inputMo_Ta,
@@ -89,17 +90,17 @@ const ChucVuUpdate = () => {
         inputID_CongTy: Number(ID_CongTy),
         inputID_PhongBan: Number(ID_PhongBan),
       }),
-    }).finally(() => {
-      navigate("/DanhMucChucVu");
-    });
+    }).then((res) => {
+      // Thành công mới chuyển trang, bị từ chối thì ở lại biểu mẫu (lỗi đã hiện trên màn hình)
+      if (res.ok) navigate("/DanhMucChucVu");
+    }).catch(() => {});
   }
 
   if (chiTiet === null || phongBan.length === 0 || congTy.length === 0) return <p>Đang tải...</p>;
   return (
     <form
       onSubmit={handleSubmit}
-      className="card border-0 shadow-sm mx-auto"
-      style={{ maxWidth: 900 }}
+      className="card border-0 shadow-sm ChucVuUpdate"
     >
       <div className="card-header bg-primary text-white py-3">
         <h5 className="mb-0">
@@ -107,16 +108,24 @@ const ChucVuUpdate = () => {
           Cập nhật chức vụ
         </h5>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
+      <div className="card-body">
+        <div className="muc-ten">Thông tin định danh</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">ID chức vụ</label>
             <input className="form-control" value={chiTiet.ID_ChucVu} disabled />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Mã chức vụ</label>
             <input className="form-control" value={chiTiet.Ma_ChucVu} disabled />
           </div>
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Trạng thái</label>
+            <input className="form-control" value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"} disabled />
+          </div>
+        </div>
+        <div className="muc-ten">Thông tin chức vụ</div>
+        <div className="row g-3 mb-4">
           <div className="col-md-6">
             <label className="form-label fw-semibold">Tên chức vụ <span className="text-danger">*</span></label>
             <input className="form-control" name="ten_ChucVu" defaultValue={chiTiet.Ten_ChucVu} required />
@@ -125,6 +134,9 @@ const ChucVuUpdate = () => {
             <label className="form-label fw-semibold">Mô tả <span className="text-danger">*</span></label>
             <input className="form-control" name="mo_Ta" defaultValue={chiTiet.Mo_Ta ?? ""} required />
           </div>
+        </div>
+        <div className="muc-ten">Đơn vị trực thuộc</div>
+        <div className="row g-3">
           <div className="col-md-6">
             <label className="form-label fw-semibold">Công ty <span className="text-danger">*</span></label>
             {/* Đổi công ty: lưu vào idCongTy, ô Phòng ban được lọc lại */}
@@ -169,10 +181,6 @@ const ChucVuUpdate = () => {
                 </option>
               ))}
             </select>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Trạng thái</label>
-            <input className="form-control" value={chiTiet.Trang_Thai === 1 ? "Hoạt động" : "Ngừng hoạt động"} disabled />
           </div>
         </div>
       </div>

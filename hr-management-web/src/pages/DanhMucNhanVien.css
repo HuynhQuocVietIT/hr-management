@@ -1,0 +1,145 @@
+/* Danh sách nhân viên (file đi kèm DanhMucNhanVien.jsx) */
+
+/* Màu nhấn của trang: dùng cho biểu tượng tiêu đề, mã, đường viền nổi bật */
+.DanhMucNhanVien {
+  --accent: var(--hr-sky);
+  --accent-50: var(--hr-sky-50);
+  --accent-100: #bfdff0;
+}
+
+/* Biểu tượng tiêu đề thẻ lấy màu nhấn của trang */
+.DanhMucNhanVien .card-header h5 > .bi:first-child {
+  background: var(--accent-50);
+  color: var(--accent) !important;
+}
+
+/* ==========================================================================
+   Tiêu đề bảng chia 3 nhóm, mỗi nhóm một sắc riêng (cùng tông thương hiệu):
+   - Hồ sơ (xanh dương): STT, Mã NV, Họ tên, Giới tính, Ngày sinh
+   - Chức vụ đảm nhiệm (xanh ngọc): Phòng ban, Chức vụ, Trạng thái
+   - Thao tác (hổ phách)
+   ========================================================================== */
+.DanhMucNhanVien .table thead th.table-primary {
+  --nhom-dam: #1f4aa8;
+  --nhom-nen: #e8effc;
+  --nhom-nhat: #f5f8fe;
+  --nhom-vach: #2f6bd7;
+}
+
+.DanhMucNhanVien .table thead th.table-success {
+  --nhom-dam: #0b7a6a;
+  --nhom-nen: #e3f5f0;
+  --nhom-nhat: #f2fbf8;
+  --nhom-vach: #14a38f;
+}
+
+.DanhMucNhanVien .table thead th.table-warning {
+  --nhom-dam: #8a5606;
+  --nhom-nen: #fcf0d9;
+  --nhom-nhat: #fefaf0;
+  --nhom-vach: #e09a1f;
+}
+
+/* Dòng 1 (tên nhóm): nền đậm hơn, chữ đậm cùng tông, vạch màu trên đầu */
+.DanhMucNhanVien .table thead tr:first-child th {
+  --bs-table-bg: var(--nhom-nen);
+  --bs-table-color: var(--nhom-dam);
+  padding-top: 0.8rem;
+  padding-bottom: 0.7rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  border-top: 3px solid var(--nhom-vach) !important;
+  border-bottom: 0 !important;
+}
+
+/* Dòng 2 (tên cột): nền nhạt, chữ xám, đường kẻ dưới cùng sắc với nhóm */
+.DanhMucNhanVien .table thead tr:nth-child(2) th {
+  --bs-table-bg: var(--nhom-nhat);
+  --bs-table-color: var(--hr-text-500);
+  font-size: 0.7rem;
+  border-bottom: 2px solid var(--nhom-nen) !important;
+}
+
+/* Khe trắng mảnh giữa các nhóm: dòng 1 là mọi ô, dòng 2 là ô đầu mỗi nhóm (cột 6) */
+.DanhMucNhanVien .table thead tr:first-child th + th,
+.DanhMucNhanVien .table thead tr:nth-child(2) th:nth-child(6) {
+  border-left: 3px solid #fff !important;
+}
+
+/* ===== Bố cục bảng: cột cố định, riêng cột Phòng ban co giãn lấy phần còn lại ===== */
+.DanhMucNhanVien .table {
+  min-width: 1370px;
+  width: 100%;
+  table-layout: fixed;
+  --bs-table-hover-bg: var(--accent-50);
+}
+
+/* Độ rộng từng cột (khai báo bằng colgroup trong JSX) */
+.DanhMucNhanVien col.cot-stt { width: 56px; }
+.DanhMucNhanVien col.cot-ma { width: 96px; }
+.DanhMucNhanVien col.cot-hoten { width: 180px; }
+.DanhMucNhanVien col.cot-gioitinh { width: 90px; }
+.DanhMucNhanVien col.cot-ngaysinh { width: 110px; }
+.DanhMucNhanVien col.cot-chucvu { width: 180px; }
+.DanhMucNhanVien col.cot-tinhtrang { width: 140px; }
+.DanhMucNhanVien col.cot-thaotac { width: 350px; }
+
+/* Ô thân bảng: cách đều, chữ dài cắt bằng dấu ... thay vì làm vỡ bảng */
+.DanhMucNhanVien tbody td {
+  padding: 0.8rem 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cột 1 (STT): chữ phụ, số căn giữa */
+.DanhMucNhanVien tbody td:nth-child(1) {
+  text-align: center;
+  color: var(--hr-text-400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cột 2 (Mã NV): đậm và theo màu nhấn */
+.DanhMucNhanVien tbody td:nth-child(2) {
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cột 3 (Họ tên): nổi bật nhất */
+.DanhMucNhanVien tbody td:nth-child(3) {
+  font-weight: 600;
+  color: var(--hr-text-900);
+}
+
+/* Cột 4, 5 (Giới tính, Ngày sinh): căn giữa */
+.DanhMucNhanVien tbody td:nth-child(4),
+.DanhMucNhanVien tbody td:nth-child(5) {
+  text-align: center;
+}
+
+/* Cột 6 (Phòng ban), 7 (Chức vụ): màu chữ dịu hơn tên */
+.DanhMucNhanVien tbody td:nth-child(6),
+.DanhMucNhanVien tbody td:nth-child(7) {
+  color: var(--hr-text-700, var(--hr-text-500));
+}
+
+/* Cột 9 (Thao tác): các nút cùng một hàng, dồn sang phải */
+.DanhMucNhanVien tbody td:nth-child(9) {
+  overflow: visible;
+}
+.DanhMucNhanVien tbody td:nth-child(9) > div {
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Đường kẻ dọc mảnh ở đầu mỗi nhóm (cột 6, 9) để thân bảng khớp với tiêu đề nhóm */
+.DanhMucNhanVien tbody td:nth-child(6),
+.DanhMucNhanVien tbody td:nth-child(9) {
+  border-left: 1px solid var(--hr-line-soft);
+}
+
+/* Hộp chọn trạng thái dạng viên thuốc */
+.DanhMucNhanVien .form-select-sm.rounded-pill {
+  min-width: 165px;
+}

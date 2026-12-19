@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import goiApi from "../api";
+import "./CongTyCreate.css";
 const CongTyCreate = () => {
   const navigate = useNavigate();
      const [congTy, setCongTy] = useState([]);
@@ -42,16 +43,16 @@ const CongTyCreate = () => {
         inputEmail_CongTy: Email_CongTy,
         inputNgay_ThanhLap: Ngay_ThanhLap === "" ? "" : Ngay_ThanhLap,
       }),
-    }).finally(() => {
-      navigate("/DanhMucCongTy");
-    });
+    }).then((res) => {
+      // Thành công mới chuyển trang, bị từ chối thì ở lại biểu mẫu (lỗi đã hiện trên màn hình)
+      if (res.ok) navigate("/DanhMucCongTy");
+    }).catch(() => {});
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="card border-0 shadow-sm mx-auto"
-      style={{ maxWidth: 900 }}
+      className="card border-0 shadow-sm CongTyCreate"
     >
       <div className="card-header bg-primary text-white py-3">
         <h5 className="mb-0">
@@ -59,13 +60,14 @@ const CongTyCreate = () => {
           Thêm công ty
         </h5>
       </div>
-      <div className="card-body p-4">
-        <div className="row g-3">
-          <div className="col-md-6">
+      <div className="card-body">
+        <div className="muc-ten">Thông tin doanh nghiệp</div>
+        <div className="row g-3 mb-4">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Tên công ty <span className="text-danger">*</span></label>
             <input className="form-control" name="ten_CongTy" required />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Công ty cha</label>
             <select className="form-select" name="id_CongTyCha">
                 <option value="">-- Không có công ty cha --</option>
@@ -77,21 +79,24 @@ const CongTyCreate = () => {
                 ))}
                 </select>
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">Ngày thành lập</label>
+            <input className="form-control" type="date" name="ngay_ThanhLap" />
+          </div>
+        </div>
+        <div className="muc-ten">Thông tin liên hệ</div>
+        <div className="row g-3">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Địa điểm <span className="text-danger">*</span></label>
             <input className="form-control" name="dia_Diem" required />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Số điện thoại <span className="text-danger">*</span></label>
             <input className="form-control" type="tel" name="sdt_CongTy" required />
           </div>
-          <div className="col-md-6">
+          <div className="col-md-4">
             <label className="form-label fw-semibold">Email <span className="text-danger">*</span></label>
             <input className="form-control" type="email" name="email_CongTy" required />
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Ngày thành lập</label>
-            <input className="form-control" type="date" name="ngay_ThanhLap" />
           </div>
         </div>
       </div>

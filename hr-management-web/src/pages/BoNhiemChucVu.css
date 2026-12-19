@@ -1,0 +1,265 @@
+/* Bổ nhiệm chức vụ (file đi kèm BoNhiemChucVu.jsx) */
+
+.BoNhiemChucVu {
+  --accent: var(--hr-sky);
+  --accent-50: var(--hr-sky-50);
+}
+.BoNhiemChucVu > .card-body {
+  padding: 1.25rem 1.5rem 0.5rem;
+}
+
+/* ===== Tiêu đề ===== */
+.BoNhiemChucVu .bn-tieude {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--hr-line);
+}
+.BoNhiemChucVu .bn-tieude-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--hr-primary), var(--hr-sky));
+  color: #fff;
+  font-size: 1.5rem;
+  box-shadow: 0 6px 16px rgba(31, 85, 194, 0.28);
+}
+.BoNhiemChucVu .bn-tieude-ten {
+  margin: 0;
+  font-family: var(--hr-font-head);
+  font-weight: 700;
+  color: var(--hr-text-900);
+}
+.BoNhiemChucVu .bn-tieude-mota {
+  margin: 0.15rem 0 0;
+  color: var(--hr-text-500);
+  font-size: 0.9rem;
+}
+
+/* ===== Mỗi mục 01, 02, 03 ===== */
+.BoNhiemChucVu .bn-muc {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--hr-line);
+}
+.BoNhiemChucVu .bn-muc:last-of-type {
+  border-bottom: 0;
+}
+.BoNhiemChucVu .bn-muc-ten {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+  font-family: var(--hr-font-head);
+  font-weight: 600;
+  color: var(--hr-text-900);
+}
+.BoNhiemChucVu .bn-muc-ten > .bi {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent-50);
+  color: var(--accent);
+}
+.BoNhiemChucVu .form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--hr-text-700);
+}
+.BoNhiemChucVu .bn-sao {
+  color: var(--hr-danger);
+}
+.BoNhiemChucVu .bn-goiy {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--hr-text-400);
+}
+
+/* ===== Thẻ thông tin nhân viên ===== */
+.BoNhiemChucVu .bn-the {
+  margin-top: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px dashed var(--hr-line);
+  border-radius: 12px;
+  background: #f8fafd;
+}
+.BoNhiemChucVu .bn-the-co {
+  border-style: solid;
+  border-color: var(--hr-primary-100);
+  background: linear-gradient(180deg, #f4f8ff, #fafcff);
+}
+.BoNhiemChucVu .bn-the-dau {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--hr-line-soft);
+}
+.BoNhiemChucVu .bn-the-anh {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #e8edf5;
+  color: var(--hr-text-400);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.BoNhiemChucVu .bn-the-co .bn-the-anh {
+  background: var(--hr-primary);
+  color: #fff;
+}
+.BoNhiemChucVu .bn-the-ten {
+  font-weight: 700;
+  color: var(--hr-text-900);
+}
+.BoNhiemChucVu .bn-the-phu {
+  font-size: 0.85rem;
+  color: var(--hr-text-500);
+}
+.BoNhiemChucVu .bn-the-luoi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding-top: 0.9rem;
+}
+.BoNhiemChucVu .bn-the-nhan {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hr-text-400);
+}
+.BoNhiemChucVu .bn-the-giatri {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 600;
+  color: var(--hr-text-900);
+}
+.BoNhiemChucVu .bn-the-ds {
+  margin: 0.9rem 0 0;
+  padding: 0.8rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--hr-line-soft);
+  font-size: 0.84rem;
+  color: var(--hr-text-500);
+}
+.BoNhiemChucVu .bn-the-ds li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+}
+.BoNhiemChucVu .bn-the-ds strong {
+  color: var(--hr-text-900);
+}
+.BoNhiemChucVu .bn-nhan {
+  flex: none;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.BoNhiemChucVu .bn-nhan-xanh { background: var(--hr-success-50); color: #0e6b4c; }
+.BoNhiemChucVu .bn-nhan-vang { background: var(--hr-amber-50); color: #85540a; }
+.BoNhiemChucVu .bn-nhan-do { background: var(--hr-danger-50); color: #a02f23; }
+
+/* ===== Loại chức vụ: hai thẻ chọn ===== */
+.BoNhiemChucVu .bn-loai {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.BoNhiemChucVu .bn-loai-the {
+  position: relative;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+}
+.BoNhiemChucVu .bn-loai-the input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.BoNhiemChucVu .bn-loai-noidung {
+  display: block;
+  padding: 1rem 3rem 1rem 1.1rem;
+  border: 1.5px solid var(--hr-line);
+  border-radius: 12px;
+  background: #fff;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.BoNhiemChucVu .bn-loai-noidung::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1.1rem;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border: 2px solid #c6cedc;
+  border-radius: 50%;
+  background: #fff;
+  transition: all 0.15s;
+}
+.BoNhiemChucVu .bn-loai-the:hover .bn-loai-noidung {
+  border-color: var(--hr-primary-100);
+  background: #fafcff;
+}
+.BoNhiemChucVu .bn-loai-the input:checked + .bn-loai-noidung {
+  border-color: var(--hr-primary);
+  background: var(--hr-primary-50);
+  box-shadow: 0 0 0 3px rgba(31, 85, 194, 0.12);
+}
+.BoNhiemChucVu .bn-loai-the input:checked + .bn-loai-noidung::after {
+  border-color: var(--hr-primary);
+  background: var(--hr-primary) radial-gradient(#fff 0 35%, transparent 38%);
+}
+.BoNhiemChucVu .bn-loai-the input:focus-visible + .bn-loai-noidung {
+  box-shadow: 0 0 0 3px rgba(31, 85, 194, 0.3);
+}
+.BoNhiemChucVu .bn-loai-ten {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 600;
+  color: var(--hr-text-900);
+}
+.BoNhiemChucVu .bn-loai-ten > .bi {
+  color: var(--hr-primary);
+}
+.BoNhiemChucVu .bn-loai-mota {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.84rem;
+  color: var(--hr-text-500);
+}
+
+/* ===== Chân trang ===== */
+.BoNhiemChucVu .bn-chan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: #f8fafd;
+  border-top: 1px solid var(--hr-line);
+}
+.BoNhiemChucVu .bn-batbuoc {
+  font-size: 0.82rem;
+  color: var(--hr-text-500);
+}
+
+@media (max-width: 640px) {
+  .BoNhiemChucVu > .card-body { padding: 1.25rem 1rem 0.25rem; }
+  .BoNhiemChucVu .bn-loai,
+  .BoNhiemChucVu .bn-the-luoi { grid-template-columns: 1fr; }
+}
